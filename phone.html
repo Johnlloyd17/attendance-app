@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oras Employee Phone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="phone.css"></head><body>
+<div class="stage">
+ <div class="phone"><header class="p-top"><b>Oras</b><span class="av" aria-hidden="true">MS</span></header>
+  <main id="app" class="p-main"></main>
+  <nav class="tabs" id="tabs" aria-label="App"><button data-t="home" aria-current="page">Home</button><button data-t="scan">Scan</button><button data-t="dtr">My DTR</button><button data-t="req">Requests</button></nav></div>
+ <aside class="proto card"><h2>Prototype controls</h2><p class="mut">Change these to see each state on the phone.</p>
+  <div class="f"><label for="c-loc">Where is the phone?</label><select id="c-loc"><option value="in">In the office</option><option value="far">3.2 km from the office</option></select></div>
+  <div class="f"><label for="c-dev">Which phone?</label><select id="c-dev"><option value="reg">Registered phone</option><option value="new">New phone (not approved)</option></select></div>
+  <div class="f"><label for="c-net">Internet</label><select id="c-net"><option value="good">Good</option><option value="weak">Weak</option></select></div>
+  <a class="btn s" href="kiosk.html">Open the kiosk</a> <a class="btn s" href="hr.html">Open HR dashboard</a><p class="mut" style="margin-top:14px">Requests you file here appear in the HR dashboard when both pages are opened from the same folder or server.</p></aside>
+</div>
+<script src="shared.js"></script><script src="phone.js"></script></body></html>
