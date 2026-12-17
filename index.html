@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oras: HR attendance by QR kiosk</title>
+<meta name="description" content="Prototype: employees scan a rotating QR at the office kiosk, HR sees who is present, late or absent, and the DTR is ready at cut-off.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="landing.css"></head><body>
+<header><div class="wrap brandrow"><a class="brand" href="#top">Oras</a><span class="tag">HR attendance</span></div>
+<nav class="nav" aria-label="Main"><div class="wrap navin"><a href="#compare">Compare</a><a href="#features">Features</a><a href="#download">Download</a><a href="#blog">Blog</a><span class="grow"></span><a class="btn s sm" href="kiosk.html">Kiosk</a><a class="btn p sm" href="hr.html">HR dashboard</a></div></nav></header>
+<main id="top">
+<section class="band alt hero"><div class="wrap"><div class="hero-t"><h1>From time in to DTR, on its own.</h1>
+ <p class="lead">Employees scan a rotating QR at the office kiosk. HR sees who is present, late or absent. At cut-off, the DTR is ready.</p>
+ <div class="acts"><a class="btn p" href="hr.html">Open the HR dashboard</a><a class="btn s" href="kiosk.html">Try the kiosk</a></div>
+ <div class="cmd" aria-label="Kiosk address"><code>https://oras.example.com/kiosk</code><button class="btn sm s" data-copy>Copy</button></div>
+ <p class="trust">Prototype with sample data. No real company or employee is shown.</p>
+ <dl class="nums"><div><dt>QR refresh</dt><dd>20 s</dd></div><div><dt>Minutes lost to queues</dt><dd>0</dd></div><div><dt>Files to build at cut-off</dt><dd>1</dd></div></dl><p class="trust small">Sample figures from the plan, not measured results.</p></div>
+ <div class="frame hero-f"><div class="frame-bar"><i></i><i></i><i></i><span>oras.example.com/kiosk</span></div>
+  <div class="kmock"><div class="kl"><b>8:02 AM</b><span>Thursday, December 17</span><h3>Scan to time in or out</h3><p class="kn">QR changes every 20 seconds</p></div><div class="kq"><div id="hq"></div><div class="kr"><span class="ring"></span><b>14</b> s</div></div><ul class="kf"><li><b>Maria Santos</b><span>8:02:14 AM</span><small class="ok">Time in</small></li><li><b>Ben Reyes</b><span>8:02:31 AM</span><small class="bad">3.2 km away</small></li></ul></div></div></div></section>
+
+<section class="band" id="compare"><div class="wrap"><p class="eyebrow">Compare</p><h2>Why not a logbook?</h2>
+ <div class="cmp"><div class="card"><h3>Logbook or fingerprint machine</h3><ul><li><b>Proof of presence</b>Anyone can sign for a friend.</li><li><b>Queue</b>Everyone waits at one machine.</li><li><b>No phone or weak internet</b>Falls back to paper.</li><li><b>Corrections</b>Erased or overwritten.</li><li><b>Reports</b>Typed into a spreadsheet.</li><li><b>Cut-off</b>Days of computing by hand.</li></ul></div>
+ <div class="card"><h3>Oras QR kiosk</h3><ul><li><b>Proof of presence</b>Rotating QR, office location and a selfie pose.</li><li><b>Queue</b>The scan time is the record, so waiting costs nothing.</li><li><b>No phone or weak internet</b>PIN at the kiosk, synced later.</li><li><b>Corrections</b>Old time kept, struck through.</li><li><b>Reports</b>Present, late and absent, live.</li><li><b>Cut-off</b>DTR and Excel are ready.</li></ul></div></div>
+ <p class="note">This compares the planned design with common paper practice. It is not a measured result.</p></div></section>
+
+<section class="band"><div class="wrap"><p class="eyebrow cap">Built for offices like these (placeholder marks)</p>
+ <ul class="logos"><li>Barangay Hall</li><li>Public School</li><li>Rural Clinic</li><li>Cooperative</li><li>Retail Store</li><li>Start-up</li></ul></div></section>
+
+<section class="band alt" id="features"><div class="wrap"><p class="eyebrow">Features</p><h2>What each person sees</h2>
+ <div class="row"><div class="rt"><h3>Scan, selfie, done</h3><p>Scan the kiosk code with the phone. The app checks you are in the office, then asks for a quick selfie with a random pose. Your time is the moment you scanned.</p><a class="btn s" href="phone.html">Open the phone app</a></div>
+  <div class="frame"><div class="frame-bar"><i></i><i></i><i></i><span>oras.example.com/app</span></div><div class="pmock"><div class="pm1"><small>Pose</small><b>Turn your head left</b><div class="face"></div></div><div class="pm2"><span class="chip ok">Time in recorded</span><b>8:02:14 AM</b><small>3 m from the office</small></div></div></div></div>
+ <div class="row rev"><div class="rt"><h3>HR sees the exceptions first</h3><p>Present, late and absent at a glance. Odd cases, like a scan from far away or one phone used by two people, are flagged for review.</p><a class="btn s" href="hr.html">Open the dashboard</a></div>
+  <div class="frame"><div class="frame-bar"><i></i><i></i><i></i><span>oras.example.com/hr</span></div><div class="hmock"><div class="hc"><span>Present</span><b>6</b></div><div class="hc"><span>Late</span><b>2</b></div><div class="hc"><span>Absent</span><b>1</b></div><ul><li><b>Pedro Bautista</b> Scanned at 11:47 PM <i class="chip bad">Check</i></li><li><b>Carlo Ramos</b> New phone waiting <i class="chip warn">Review</i></li></ul></div></div></div>
+ <div class="row"><div class="rt"><h3>DTR ready at cut-off</h3><p>Late, undertime, overtime and holiday are computed as days go by. Corrections keep the old time, struck through, so the history stays honest.</p><a class="btn s" href="hr.html">See the DTR</a></div>
+  <div class="frame"><div class="frame-bar"><i></i><i></i><i></i><span>oras.example.com/hr/dtr</span></div><div class="dmock"><table><tr><th>Date</th><th>In</th><th>Out</th><th>Status</th></tr><tr><td>Dec 8</td><td>-</td><td>-</td><td><span class="chip mut">Holiday</span></td></tr><tr><td>Dec 9</td><td><s>8:25 AM</s> 8:00 AM</td><td>5:04 PM</td><td><span class="chip ok">Corrected</span></td></tr><tr><td>Dec 10</td><td>8:19 AM</td><td>7:00 PM</td><td><span class="chip warn">Late 19 min</span></td></tr></table></div></div></div></div></section>
+
+<section class="band" id="download"><div class="wrap"><p class="eyebrow">Download</p><h2>Open it on any browser</h2>
+ <div class="dl"><div class="cmd big" aria-label="Kiosk address"><code>https://oras.example.com/kiosk</code><button class="btn p" data-copy>Copy</button></div>
+ <ul class="plat"><li><a href="kiosk.html"><b>Kiosk</b>Tablet or laptop with a browser</a></li><li><a href="phone.html"><b>Employee phone</b>Any phone browser</a></li><li><a href="hr.html"><b>HR dashboard</b>Any desktop browser</a></li></ul></div>
+ <p class="note">The address is a placeholder. Nothing is installed; the prototype runs in your browser.</p></div></section>
+
+<section class="band" id="blog"><div class="wrap"><p class="eyebrow">Blog</p><h2>Notes from the build</h2>
+ <div class="blog"><a class="feat" href="PLAN.md"><div class="bimg b1" id="bq"></div><span class="eyebrow">Sample post</span><h3>How a rotating QR stops buddy punching</h3><p>A code that changes every 20 seconds cannot be photographed and shared.</p></a>
+ <ul class="posts"><li><a href="PLAN.md"><div class="bimg b2"><i class="pin"></i></div><span class="eyebrow">Sample post</span><h3>Why the kiosk shows how far you are</h3></a></li><li><a href="PLAN.md"><div class="bimg b3"><i class="clk"></i></div><span class="eyebrow">Sample post</span><h3>The queue rule: scan time is the record</h3></a></li></ul></div></div></section>
+
+<section class="band alt"><div class="wrap"><div class="card close"><div><h2>Let's check the flow together.</h2><p>Open the dashboard, try the kiosk, then read the plan and roadmap.</p></div><div class="acts"><a class="btn p" href="hr.html">Open the HR dashboard</a><a class="btn s" href="PLAN.md">Read the plan</a></div></div></div></section>
+</main>
+<footer class="band inv"><div class="wrap"><div class="fgrid"><div><b class="fb">Oras</b><p>HR attendance by QR kiosk. A design prototype with sample data.</p></div>
+<div><h4>Product</h4><a href="kiosk.html">Kiosk</a><a href="phone.html">Employee phone</a><a href="hr.html">HR dashboard</a></div>
+<div><h4>Learn</h4><a href="#compare">Compare</a><a href="#features">Features</a><a href="PLAN.md">Plan and roadmap</a></div>
+<div><h4>Help</h4><a href="#download">Download</a><a href="#blog">Blog</a><a href="hr.html">Approvals</a></div></div>
+<div class="fbase"><span>© 2026 Oras prototype</span><span class="soc"><a href="#top">Facebook</a><a href="#top">LinkedIn</a><a href="#top">GitHub</a></span><span>Sample data only. Social links are placeholders.</span></div></div></footer>
+<script src="shared.js"></script>
+<script>
+document.getElementById("hq").innerHTML=qrSvg("hero-demo");document.getElementById("bq").innerHTML=qrSvg("blog-demo",21);
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const t=b.parentElement.querySelector("code").textContent;
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Address copied."),()=>toast("Copy this address: "+t))});
+</script></body></html>
