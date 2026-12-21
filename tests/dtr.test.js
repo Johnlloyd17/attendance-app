@@ -55,3 +55,17 @@ assert.equal(by("2026-12-05").status, "Present", "Dec 5 present");
 assert.equal(by("2026-12-05").ot, 2, "Dec 5 OT hours");
 
 console.log("DTR test passed: " + rows.length + " rows checked.");
+
+// Phase 8: blackout and manual entry
+const rows2 = computeDtrFromScans({
+  employee, scans, schedule, holidays: [], requests: [], timeEdits: [],
+  blackouts: [{ from: "2026-12-03", to: "2026-12-03", reason: "Blackout" }],
+  manuals: [{ emp: "T1", date: "2026-12-02", in: "08:00", out: "17:00", reason: "Blackout" }],
+  from: "2026-12-01", to: "2026-12-05",
+});
+const by2 = (d) => rows2.find((r) => r.date === d);
+assert.equal(by2("2026-12-03").status, "Blackout", "Blackout day is not Absent");
+assert.equal(by2("2026-12-03").late, 0, "Blackout day has no Late");
+assert.equal(by2("2026-12-02").in, 480, "Manual entry time used");
+assert.equal(by2("2026-12-02").ut, 0, "Manual entry removes UT");
+console.log("Blackout/manual test passed.");

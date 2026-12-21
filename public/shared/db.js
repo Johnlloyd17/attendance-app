@@ -128,6 +128,31 @@ const DB = {
     return await SB.from("time_edit").select("*, employee:employee_id(id,name)").order("created_at", { ascending: false });
   },
 
+  async listBlackouts() {
+    return await SB.from("blackout").select("*").order("from_day", { ascending: false });
+  },
+  async addBlackout(from_day, to_day, reason) {
+    const s = await this.session();
+    const res = await SB.from("blackout").insert({ from_day, to_day, reason, created_by: s?.user?.email || "HR" }).select().single();
+    if (!res.error) await this.audit("add_blackout", { from_day, to_day, reason });
+    return res;
+  },
+  async removeBlackout(id) {
+    const res = await SB.from("blackout").delete().eq("id", id);
+    if (!res.error) await this.audit("remove_blackout", { id });
+    return res;
+  },
+  async listManualEntries() {
+    return await SB.from("manual_entry").select("*, employee:employee_id(id,name)").order("day", { ascending: false });
+  },
+  async addManualEntry(row) {
+    const s = await this.session();
+    const toSave = { ...row, entered_by: s?.user?.email || "HR" };
+    const res = await SB.from("manual_entry").insert(toSave).select().single();
+    if (!res.error) await this.audit("add_manual_entry", { employee: row.employee_id, day: row.day });
+    return res;
+  },
+
   async listPinAttempts() {
     return await SB.from("pin_attempt").select("*").gt("fails", 0).order("last_try", { ascending: false });
   },

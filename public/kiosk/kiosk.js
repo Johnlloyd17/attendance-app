@@ -219,6 +219,10 @@ async function pinCheck() {
     } catch (e) { /* fall back to sample */ }
   }
   if (!known) {
+    if (connected()) {
+      record("E000", "wrong", "PIN");
+      return pinStep1("This kiosk has no saved employee list yet. Connect to the internet once, then try again.");
+    }
     const e = emp(id);
     if (!e || e.pin !== pst.pin) { record(e ? id : "E000", "wrong", "PIN"); return pinStep1("Wrong ID or PIN. Try again."); }
     name = e.name;

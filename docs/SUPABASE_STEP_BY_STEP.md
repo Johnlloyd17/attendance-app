@@ -192,3 +192,37 @@ No new SQL is needed. The DTR is computed from scans, schedules, holidays, appro
    node tests/dtr.test.js
    ```
    It checks a hand-computed sample month (late, UT, absent, leave, OT, correction).
+
+## Phase 8 setup (Blackout fallback)
+
+1. Run `supabase/migrations/007_blackout.sql`.
+2. Run `supabase/policies/008_blackout_policies.sql`.
+3. HR > Blackout:
+   - Mark a day as blackout (first day = last day, reason).
+   - Add a manual entry for an employee on a past working day.
+4. Check in DTR: the blackout day shows "Blackout" with no Late and no Absent.
+5. Check the manual entry list: it shows "Entered by HR" (email).
+6. Paper-log procedure: see `docs/BLACKOUT_PROCEDURE.md`.
+
+## Phase 9 setup (Pilot and hardening)
+
+1. Run `supabase/migrations/008_hardening.sql` (storage policies for the `selfies` bucket; the bucket must exist).
+2. Read `docs/PRIVACY.md` and agree the retention period with the DPO.
+3. Do one backup and one test restore (`docs/BACKUP.md`).
+4. Follow `docs/PILOT_CHECKLIST.md` for the two-week pilot.
+5. Pilot passes when there is no open blocking issue.
+
+Note: the pilot is real-world work (office, kiosk, employees). This repo gives the checklist and tools.
+
+## Phase 10 setup (Field work)
+
+1. Run `supabase/migrations/009_field_work.sql`.
+2. Redeploy `verify-scan`:
+   ```powershell
+   npx supabase functions deploy verify-scan
+   ```
+3. On the phone, scan from outside the area (or use the "Pretend 16.4 km away" control).
+4. Click "I'm on field work today" on the too-far screen.
+5. In HR > Approvals, approve the Field work request.
+6. Scan again from outside: it is accepted, with a field_work flag and saved location.
+7. Check: without an approved request for that day, the scan is still refused.

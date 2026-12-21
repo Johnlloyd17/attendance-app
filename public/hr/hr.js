@@ -131,7 +131,7 @@ async function loadRequestReqs() {
       reqId: r.id,
       emp: r.employee_id,
       empName: r.employee?.name,
-      type: r.type === "ot" ? "OT" : r.type === "leave" ? "Leave" : r.type === "correction" ? "Correction" : "Phone",
+      type: r.type === "ot" ? "OT" : r.type === "leave" ? "Leave" : r.type === "correction" ? "Correction" : r.type === "field" ? "Field work" : "Phone",
       detail: (r.detail || "") + (r.new_in ? ` (new ${r.new_in} to ${r.new_out})` : ""),
       date: r.date_from,
       status: r.status,
@@ -203,14 +203,31 @@ EMP.forEach((e) =>
   ),
 );
 $("#b-from").value = $("#b-to").value = $("#m-date").value = DAY;
-function renderBlack() {
-  const b = Blackout.all(),
-    m = Manual.all();
+let blackLive = null, manualLive = null;
+async function loadBlackData() {
+  blackLive = null; manualLive = null;
+  if (!DB.ready()) return;
+  try {
+    const sess = await DB.session();
+    if (!sess) return;
+    const [b, m] = await Promise.all([DB.listBlackouts(), DB.listManualEntries()]);
+    if (!b.error) blackLive = b.data || [];
+    if (!m.error) manualLive = m.data || [];
+  } catch (e) { blackLive = null; manualLive = null; }
+}
+async function renderBlack() {
+  await loadBlackData();
+  const b = blackLive !== null
+    ? blackLive.map((x) => ({ id: x.id, from: x.from_day, to: x.to_day, reason: x.reason, by: x.created_by }))
+    : Blackout.all();
+  const m = manualLive !== null
+    ? manualLive.map((x) => ({ id: x.id, emp: x.employee_id, name: x.employee?.name, date: x.day, in: String(x.time_in).slice(0, 5), out: String(x.time_out).slice(0, 5), reason: x.reason, by: x.entered_by }))
+    : Manual.all().map((x) => ({ ...x, name: emp(x.emp)?.name }));
   $("#blist").innerHTML = b.length
     ? b
         .map(
           (x) =>
-            `<li><div><b>${x.from === x.to ? dlong(x.from) : dlong(x.from) + " to " + dlong(x.to)}</b></div><button class="btn s sm" data-rm="${x.id}">Remove</button><small>${esc(x.reason)}. No Late or Absent counted.</small></li>`,
+            `<li><div><b>${x.from === x.to ? dlong(x.from) : dlong(x.from) + " to " + dlong(x.to)}</b></div><button class="btn s sm" data-rm="${x.id}">Remove</button><small>${esc(x.reason)}. No Late or Absent counted.${x.by ? " Marked by " + esc(x.by) : ""}</small></li>`,
         )
         .join("")
     : '<li class="empty">No blackout marked.</li>';
@@ -218,12 +235,12 @@ function renderBlack() {
     ? m
         .map(
           (x) =>
-            `<li><span>${esc(emp(x.emp).name)}</span><span>${dlong(x.date)}</span><small>${fmt(toMin(x.in))} to ${fmt(toMin(x.out))}. Entered by HR (${esc(x.reason)})</small></li>`,
+            `<li><span>${esc(x.name || x.emp)}</span><span>${dlong(x.date)}</span><small>${fmt(toMin(x.in))} to ${fmt(toMin(x.out))}. Entered by ${esc(x.by || "HR")} (${esc(x.reason)})</small></li>`,
         )
         .join("")
     : '<li class="empty">No manual entries.</li>';
 }
-$("#fb").onsubmit = (e) => {
+$("#fb").onsubmit = async (e) => {
   e.preventDefault();
   const f = $("#b-from").value,
     t = $("#b-to").value,
@@ -234,21 +251,31 @@ $("#fb").onsubmit = (e) => {
     return (er.textContent = "The last day cannot be before the first day.");
   if (!r) return (er.textContent = "Write a reason.");
   er.textContent = "";
-  Blackout.add({ from: f, to: t, reason: r });
+  if (blackLive !== null) {
+    const { error } = await DB.addBlackout(f, t, r);
+    if (error) return (er.textContent = error.message);
+  } else {
+    Blackout.add({ from: f, to: t, reason: r });
+  }
   renderBlack();
   renderToday();
   toast("Blackout marked. Late and Absent are not counted on those days.");
 };
-$("#blist").onclick = (e) => {
+$("#blist").onclick = async (e) => {
   const b = e.target.closest("[data-rm]");
   if (b) {
-    Blackout.remove(b.dataset.rm);
+    if (blackLive !== null) {
+      const { error } = await DB.removeBlackout(Number(b.dataset.rm));
+      if (error) return toast(error.message);
+    } else {
+      Blackout.remove(b.dataset.rm);
+    }
     renderBlack();
     renderToday();
     toast("Blackout removed.");
   }
 };
-$("#fm").onsubmit = (e) => {
+$("#fm").onsubmit = async (e) => {
   e.preventDefault();
   const id = $("#m-emp").value,
     d = $("#m-date").value,
@@ -265,11 +292,19 @@ $("#fm").onsubmit = (e) => {
   if (toMin(o) <= toMin(i))
     return (er.textContent = "Time out must be after time in.");
   if (!r) return (er.textContent = "Write a reason.");
-  if (Manual.find(id, d))
+  const exists = manualLive !== null
+    ? manualLive.some((x) => x.employee_id === id && String(x.day) === d)
+    : Manual.find(id, d);
+  if (exists)
     return (er.textContent =
       "This person already has a manual entry for that day.");
   er.textContent = "";
-  Manual.add({ emp: id, date: d, in: i, out: o, reason: r, by: "HR" });
+  if (manualLive !== null) {
+    const { error } = await DB.addManualEntry({ employee_id: id, day: d, time_in: i, time_out: o, reason: r });
+    if (error) return (er.textContent = error.message);
+  } else {
+    Manual.add({ emp: id, date: d, in: i, out: o, reason: r, by: "HR" });
+  }
   $("#m-in").value = $("#m-out").value = "";
   renderBlack();
   renderToday();
@@ -282,10 +317,12 @@ async function loadDtrReal(f, t) {
   try {
     const sess = await DB.session();
     if (!sess) return null;
-    const [emps, scans, hols, reqs, edits] = await Promise.all([
-      DB.listEmployees(), DB.listScansRange(f, t), DB.listHolidays(), DB.listRequests(), DB.listTimeEdits(),
+    const [emps, scans, hols, reqs, edits, bos, mans] = await Promise.all([
+      DB.listEmployees(), DB.listScansRange(f, t), DB.listHolidays(), DB.listRequests(), DB.listTimeEdits(), DB.listBlackouts(), DB.listManualEntries(),
     ]);
     if (emps.error || scans.error) return null;
+    const blackouts = (!bos.error && bos.data) ? bos.data.map((x) => ({ from: x.from_day, to: x.to_day, reason: x.reason })) : Blackout.all();
+    const manuals = (!mans.error && mans.data) ? mans.data.map((x) => ({ emp: x.employee_id, date: x.day, in: String(x.time_in).slice(0, 5), out: String(x.time_out).slice(0, 5), reason: x.reason })) : Manual.all();
     const employees = emps.data || [];
     const byEmp = {};
     employees.forEach((e) => {
@@ -296,8 +333,8 @@ async function loadDtrReal(f, t) {
         holidays: hols.data || [],
         requests: reqs.data || [],
         timeEdits: edits.data || [],
-        blackouts: Blackout.all(),
-        manuals: Manual.all(),
+        blackouts,
+        manuals,
         from: f,
         to: t,
       });
@@ -532,6 +569,12 @@ async function loadSetupData() {
   sel.innerHTML = '<option value="">No schedule</option>' + slist.map(s => `<option value="${esc(s.id)}">${esc(s.id)} - ${esc(s.name)}</option>`).join("");
   const elist = emps.data || [];
   erows.innerHTML = elist.length ? elist.map(e => `<tr><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${esc(e.department||"")}</td><td>${esc(e.schedule?.name || e.schedule_id || "-")}</td></tr>`).join("") : '<tr><td colspan="4" class="empty">No employees yet.</td></tr>';
+  const meSel = $("#m-emp");
+  if (meSel && elist.length) {
+    const cur = meSel.value;
+    meSel.innerHTML = elist.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
+    if (cur) meSel.value = cur;
+  }
   const hlist = hols.data || [];
   hrows.innerHTML = hlist.length ? hlist.map(h => `<tr><td>${esc(h.day)}</td><td>${esc(h.name)}</td><td>${esc(h.type)}</td></tr>`).join("") : '<tr><td colspan="3" class="empty">No holidays yet.</td></tr>';
   const klist = kiosks.data || [];
@@ -762,8 +805,8 @@ async function loadHRToday() {
   try {
     const sess = await DB.session();
     if (!sess) return null;
-    const [emps, scans, devices, pins, hols] = await Promise.all([
-      DB.listEmployees(), DB.listTodayScans(), DB.listDevices(), DB.listPinAttempts(), DB.listHolidays(),
+    const [emps, scans, devices, pins, hols, bos, reqs] = await Promise.all([
+      DB.listEmployees(), DB.listTodayScans(), DB.listDevices(), DB.listPinAttempts(), DB.listHolidays(), DB.listBlackouts(), DB.listRequests(),
     ]);
     if (emps.error || scans.error) return null;
     return {
@@ -772,6 +815,8 @@ async function loadHRToday() {
       devices: devices.data || [],
       pins: pins.data || [],
       holidays: hols.data || [],
+      blackouts: bos.error ? null : bos.data || [],
+      requests: reqs.error ? null : reqs.data || [],
     };
   } catch (e) { return null; }
 }
@@ -785,6 +830,8 @@ function renderTodayReal(d) {
   const nameOf = (id) => (d.employees.find((e) => e.id === id) || {}).name || id;
   const holiday = d.holidays.find((h) => h.day === dateStr);
   const leaves = Req.all().filter((r) => r.status === "Approved" && r.type === "Leave" && r.date === dateStr);
+  const leaveIds = new Set(leaves.map((r) => r.emp));
+  (d.requests || []).filter((r) => r.status === "Approved" && r.type === "leave" && String(r.date_from) <= dateStr && dateStr <= String(r.date_to || r.date_from)).forEach((r) => leaveIds.add(r.employee_id));
 
   $("#today-eyebrow").textContent = "Live day";
   $("#today-h").textContent = "Today, " + new Date().toLocaleDateString("en-PH", { weekday: "short", month: "short", day: "numeric" });
@@ -796,7 +843,7 @@ function renderTodayReal(d) {
     const start = e.schedule?.start_time ? toMin(String(e.schedule.start_time).slice(0, 5)) : SHIFT.start;
     const end = e.schedule?.end_time ? toMin(String(e.schedule.end_time).slice(0, 5)) : SHIFT.end;
     const grace = e.schedule?.grace_min ?? SHIFT.grace;
-    const onLeave = leaves.some((r) => r.emp === e.id);
+    const onLeave = leaveIds.has(e.id);
     const late = firstIn ? Math.max(0, minOf(firstIn.scanned_at) - start - grace) : 0;
     let status = "Absent";
     if (holiday && !firstIn) status = "Holiday";
@@ -813,7 +860,8 @@ function renderTodayReal(d) {
   $("#n-abs").textContent = c("Absent");
   $("#n-lv").textContent = c("On leave");
 
-  const bo = Blackout.on(dateStr), bn = $("#bo");
+  const boLive = d.blackouts ? d.blackouts.find((b) => dateStr >= b.from_day && dateStr <= b.to_day) : null;
+  const bo = boLive || Blackout.on(dateStr), bn = $("#bo");
   bn.hidden = !bo;
   bn.className = "ready bo";
   if (bo) bn.innerHTML = `<span class="chip warn">Blackout</span> Kiosk down today: ${esc(bo.reason)}. Late and Absent are not counted.`;
@@ -830,6 +878,7 @@ function renderTodayReal(d) {
     if (fl.includes("clock_drift")) push({ id: "CD" + s.id, emp: s.employee_id, text: "Kiosk clock drift on this entry", sev: "warn", scanId: s.id });
     if (fl.includes("offline_sync")) push({ id: "OS" + s.id, emp: s.employee_id, text: "Offline PIN entry synced from kiosk", sev: "warn", scanId: s.id });
     if (fl.includes("new_phone")) push({ id: "NP" + s.id, emp: s.employee_id, text: "New phone tried to scan", sev: "warn", scanId: s.id });
+    if (fl.includes("field_work")) push({ id: "FW" + s.id, emp: s.employee_id, text: `Field work scan ${s.distance_m != null ? ((s.distance_m / 1000).toFixed(1) + " km") : "outside the office"}, approved for today`, sev: "warn", scanId: s.id });
   });
   d.devices.filter((x) => x.status === "pending").forEach((x) => push({ id: "D" + x.id, emp: x.employee_id, text: "New phone waiting for approval", sev: "warn", goto: "appr" }));
   d.pins.filter((p) => p.fails >= 5).forEach((p) => push({ id: "P" + p.kiosk_id + p.employee_id, emp: p.employee_id, text: `PIN locked: ${p.fails} wrong tries at ${p.kiosk_id}`, sev: "bad" }));

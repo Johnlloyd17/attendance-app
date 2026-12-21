@@ -50,3 +50,20 @@ Example:
 - DTR is computed from real Supabase records when HR is signed in.
 - Excel export gives Summary + DTR sheets (.xlsx).
 - Run the formula test with `node tests/dtr.test.js`.
+
+## Setup (Phase 8)
+1. Run `supabase/migrations/007_blackout.sql` and `supabase/policies/008_blackout_policies.sql`.
+2. Mark a blackout day and add a manual entry in HR > Blackout.
+3. A blackout day shows no Late or Absent; manual entries show who entered them.
+4. See `docs/BLACKOUT_PROCEDURE.md` for the paper-log procedure.
+
+## Setup (Phase 9)
+- Run `supabase/migrations/008_hardening.sql`.
+- Privacy review: `docs/PRIVACY.md`.
+- Backup and restore: `docs/BACKUP.md`.
+- Pilot plan (two weeks): `docs/PILOT_CHECKLIST.md`.
+
+## Setup (Phase 10)
+1. Run `supabase/migrations/009_field_work.sql` and redeploy `verify-scan`.
+2. Outside the area, the phone can file "I'm on field work today".
+3. Only an approved field work request for that day accepts an outside scan (flagged).

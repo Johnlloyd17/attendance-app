@@ -80,9 +80,16 @@ Deno.serve(async (req) => {
 
     const distanceM = haversineM(Number(lat), Number(lng), Number(kiosk.latitude), Number(kiosk.longitude));
     const distanceKm = Math.round((distanceM / 1000) * 10) / 10;
+    let fieldWork = false;
     if (distanceM > Number(kiosk.radius_m)) {
-      await saveRefused(device.id, "far", ["far"], distanceM);
-      return json({ ok: false, reason: "too_far", distance_m: Math.round(distanceM), distance_km: distanceKm, office: kiosk.name, radius_m: kiosk.radius_m });
+      // Phase 10: approved field work for today (Asia/Manila date) allows an outside scan.
+      const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
+      const { data: fields } = await sb.from("request").select("id,date_from,date_to").eq("employee_id", employee_id).eq("type", "field").eq("status", "Approved").lte("date_from", day);
+      fieldWork = !!(fields || []).find((r) => !r.date_to || r.date_to >= day);
+      if (!fieldWork) {
+        await saveRefused(device.id, "far", ["far"], distanceM);
+        return json({ ok: false, reason: "too_far", distance_m: Math.round(distanceM), distance_km: distanceKm, office: kiosk.name, radius_m: kiosk.radius_m });
+      }
     }
 
     const { data: existing } = await sb.from("scan").select("id,result,scanned_at").eq("employee_id", employee_id).eq("token_hash", tokenHash).in("result", ["in","out"]).maybeSingle();
@@ -107,12 +114,12 @@ Deno.serve(async (req) => {
       distance_m: Math.round(distanceM),
       result,
       token_hash: tokenHash,
-      flags: [],
+      flags: fieldWork ? ["field_work"] : [],
     };
     const { data: scan, error: insErr } = await sb.from("scan").insert(row).select().single();
     if (insErr) return json({ ok: false, reason: "save_failed", error: insErr.message }, 500);
 
-    return json({ ok: true, reason: "recorded", result, scan, distance_m: Math.round(distanceM), office: kiosk.name });
+    return json({ ok: true, reason: "recorded", result, scan, distance_m: Math.round(distanceM), office: kiosk.name, field_work: fieldWork });
   } catch (e) {
     return json({ ok: false, reason: "server_error", error: String(e?.message || e) }, 500);
   }

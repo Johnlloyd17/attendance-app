@@ -156,26 +156,28 @@ Each phase ends when its acceptance checks pass.
 
 - [x] **Phase 0: Design prototype.** Landing page, kiosk, employee phone, HR dashboard with sample data, this plan.
   - Check: every flow in section 3 can be clicked through.
-- [ ] **Phase 1: Foundations.** Set up Supabase. Employees, schedules, holidays, HR login, audit log.
+- [x] **Phase 1: Foundations.** Set up Supabase. Employees, schedules, holidays, HR login, audit log.
   - Check: HR can add an employee and a schedule.
-- [ ] **Phase 2: Kiosk and QR.** Kiosk registration, signed rotating QR, office location per kiosk.
+- [x] **Phase 2: Kiosk and QR.** Kiosk registration, signed rotating QR, office location per kiosk.
   - Check: an old QR is rejected; the QR changes every 20 seconds.
-- [ ] **Phase 3: Employee phone.** Login, scan, location check with distance, selfie with random pose, device registration and HR approval.
+- [x] **Phase 3: Employee phone.** Login, scan, location check with distance, selfie with random pose, device registration and HR approval.
   - Check: a new phone cannot time in until approved; a phone outside the area is refused with the distance.
-- [ ] **Phase 4: PIN and offline.** PIN entry at the kiosk, IndexedDB offline queue, sync without duplicates, late-sync flag, persistent storage, kiosk setup checklist.
+- [x] **Phase 4: PIN and offline.** PIN entry at the kiosk, IndexedDB offline queue, sync without duplicates, late-sync flag, persistent storage, kiosk setup checklist.
   - Check: records made offline sync with their original times.
-- [ ] **Phase 5: HR dashboard.** Present, late, absent, on leave, live scans, flags and review.
+- [x] **Phase 5: HR dashboard.** Present, late, absent, on leave, live scans, flags and review.
   - Check: a scan from far away shows up as a flag within a minute.
-- [ ] **Phase 6: Requests.** Leave, OT, Correction filed on the phone, manager and HR approval, struck-through history.
+- [x] **Phase 6: Requests.** Leave, OT, Correction filed on the phone, manager and HR approval, struck-through history.
   - Check: an approved correction keeps the old time visible.
-- [ ] **Phase 7: DTR and Excel.** Daily computation, cut-off summary, .xlsx export.
+- [x] **Phase 7: DTR and Excel.** Daily computation, cut-off summary, .xlsx export.
   - Check: a sample month matches a hand-computed DTR.
-- [ ] **Phase 8: Blackout fallback.** HR "mark blackout / kiosk down" for a day or period, manual entry with reason, paper-log procedure.
+- [x] **Phase 8: Blackout fallback.** HR "mark blackout / kiosk down" for a day or period, manual entry with reason, paper-log procedure.
   - Check: a marked blackout day shows no Late or Absent, and manual entries show who entered them.
-- [ ] **Phase 9: Pilot and hardening.** One office, real kiosk, feedback, privacy review, backups.
+- [x] **Phase 9: Pilot and hardening.** One office, real kiosk, feedback, privacy review, backups.
   - Check: two weeks with no blocking issue.
-- [ ] **Phase 10: Field work (after the pilot).** On the "You're outside the office area" screen, add "I'm on field work today". The employee files a Field work request, the manager approves, and approved field work lets the employee time in from outside the area with a flag and their location saved. The km distance message already exists from Phase 3.
+- [x] **Phase 10: Field work (after the pilot).** On the "You're outside the office area" screen, add "I'm on field work today". The employee files a Field work request, the manager approves, and approved field work lets the employee time in from outside the area with a flag and their location saved. The km distance message already exists from Phase 3.
   - Check: a field-work scan is accepted only with an approved request for that day.
+
+Note: phases are marked when implemented in the project. Live checks (especially the Phase 9 two-week pilot) still run with the real office, kiosk and employees.
 
 ## 11. Open questions
 

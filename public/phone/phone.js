@@ -191,6 +191,15 @@ async function handleToken(token) {
   if (data.reason === "too_far") {
     const km = data.distance_km ?? (data.distance_m ? (data.distance_m/1000).toFixed(1) : "?");
     showResultCard("bad", "You're outside the office area", `You're about ${km} km from ${data.office || "the office"}. Time in at the office, or ask your manager if you're on field work today.`);
+    const back = $("#back-scan");
+    if (back) {
+      const btn = document.createElement("button");
+      btn.className = "btn s";
+      btn.textContent = "I'm on field work today";
+      btn.style.marginRight = "8px";
+      btn.onclick = fileFieldWork;
+      back.before(btn);
+    }
     return;
   }
   if (data.reason === "expired") { showResultCard("warn", "That code is old", "Scan the new code shown on the kiosk."); return; }
@@ -202,6 +211,21 @@ async function handleToken(token) {
 function showResultCard(kind, title, text) {
   app.innerHTML = `<div class="card pad"><span class="chip ${kind}">${kind === "ok" ? "OK" : kind === "warn" ? "Check" : kind === "bad" ? "Problem" : "Info"}</span><h1 style="margin:10px 0 8px;font-size:1.6rem">${esc(title)}</h1><p class="mut">${esc(text)}</p><button class="btn p" id="back-scan" style="margin-top:12px">Back</button></div>`;
   $("#back-scan").onclick = () => render();
+}
+
+async function fileFieldWork() {
+  const u = S.user;
+  if (!u) return;
+  const date = iso(new Date());
+  if (DB.ready()) {
+    const { error } = await DB.addRequest({ employee_id: u.id, type: "field", date_from: date, detail: "Field work today (requested " + fmtS(new Date()) + ")" });
+    if (error) { toast(error.message || "Could not file field work."); return; }
+  } else {
+    Req.add({ emp: u.id, type: "Field work", date, detail: "Field work today" });
+  }
+  toast("Field work request sent. Ask your manager/HR to approve it, then scan again.");
+  S.tab = "req";
+  render();
 }
 
 function renderSelfie() {
@@ -282,7 +306,7 @@ async function renderReq() {
   app.innerHTML = `<div><p class="eyebrow">Requests</p><h1 style="margin:0 0 8px;font-size:1.6rem">My requests</h1>
     <div class="card pad">
       <form id="req-form" novalidate>
-        <div class="f"><label for="rq-type">Type</label><select id="rq-type"><option>Leave</option><option>OT</option><option>Correction</option></select></div>
+        <div class="f"><label for="rq-type">Type</label><select id="rq-type"><option>Leave</option><option>OT</option><option>Correction</option><option>Field work</option></select></div>
         <div class="f"><label for="rq-date">Date</label><input id="rq-date" type="date" value="${iso(new Date())}" required></div>
         <div class="f" id="rq-time-wrap" hidden><label>New time in / out (Correction)</label><div style="display:flex;gap:8px"><input id="rq-in" type="time"><input id="rq-out" type="time"></div></div>
         <div class="f"><label for="rq-detail">Details</label><input id="rq-detail" placeholder="Reason / details" required></div>
@@ -305,7 +329,7 @@ async function renderReq() {
     if (!date || !detail) { err.textContent = "Fill date and details."; return; }
     if (type === "Correction" && (!tin || !tout)) { err.textContent = "Enter the new time in and time out."; return; }
     if (live) {
-      const row = { employee_id: u.id, type: type.toLowerCase(), date_from: date, detail,
+      const row = { employee_id: u.id, type: { "Leave": "leave", "OT": "ot", "Correction": "correction", "Field work": "field" }[type] || type.toLowerCase(), date_from: date, detail,
         new_in: type === "Correction" ? tin : null, new_out: type === "Correction" ? tout : null };
       const { error } = await DB.addRequest(row);
       if (error) { err.textContent = error.message; return; }
