@@ -1,0 +1,6 @@
+{
+  "name": "Oras Kiosk",
+  "short_name": "Kiosk",
+  "start_url": "./index.html",
+  "display": "standalone"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Oras",
+  "short_name": "Oras",
+  "start_url": "./index.html",
+  "display": "standalone"
+}

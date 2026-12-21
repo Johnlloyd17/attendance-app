@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Oras Kiosk</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#111">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Host+Grotesk:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="kiosk.css">
+</head>
+
+<body class="dark">
+  <header class="k-top">
+    <div class="k-brand"><b>Oras</b><span>Main Office ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Kiosk 1</span></div>
+    <div class="k-right"><span id="pending" class="chip warn" hidden></span><span id="net"
+        class="chip ok">Online</span><a class="back" href="../index.html">Exit prototype</a></div>
+  </header>
+  <main class="k-main">
+    <section class="k-left">
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="date"></div>
+      <h1>Scan to time in or out</h1>
+      <ol class="steps">
+        <li>Open Oras on your phone</li>
+        <li>Tap Scan and point at the code</li>
+        <li>Take a quick selfie with the pose shown</li>
+      </ol>
+      <button class="btn pin-btn" id="pinbtn">No phone or weak internet? Use PIN</button>
+    </section>
+    <section class="k-mid">
+      <div class="qrcard">
+        <div id="qrbox"></div>
+      </div>
+      <div class="ring-row"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="28" fill="none" stroke="#3a393a" stroke-width="6" />
+          <circle id="arc" cx="32" cy="32" r="28" fill="none" stroke="#ffc61a" stroke-width="6" stroke-linecap="round"
+            transform="rotate(-90 32 32)" /></svg>
+        <div><b id="secs" class="secs">20</b>
+          <div class="code">Code <span id="code"></span></div><small>New code every 20 seconds</small>
+        </div>
+      </div>
+      <p id="offnote" class="offnote" role="status" hidden>Offline. PIN only until internet returns.</p>
+    </section>
+    <section class="k-feed">
+      <h2>Latest scans</h2>
+      <div id="result" class="result" role="status" aria-live="polite" hidden></div>
+      <ul id="feed"></ul>
+      <p class="note">Each record uses the exact scan time, so a queue never makes anyone late.</p>
+    </section>
+  </main>
+  <section class="proto">
+    <h2>Prototype controls <small>(not part of the real kiosk)</small></h2>
+    <div class="pc">
+      <div><label for="p-emp">Employee scanning</label><select id="p-emp"></select></div>
+      <div><label for="p-out">Phone result</label><select id="p-out">
+          <option value="ok">In office, accepted</option>
+          <option value="far">16.4 km from the office</option>
+          <option value="expired">Shows an old QR</option>
+          <option value="newphone">New phone, not approved</option>
+        </select></div>
+      <button class="btn s" id="p-scan">Simulate a scan</button><button class="btn s" id="p-net">Switch internet
+        off</button><button class="btn s" id="p-age">Pretend 45 min passed</button><button class="btn s" id="p-verify">Verify current token</button><button class="btn s" id="p-old">Verify old token</button>
+    </div>
+  </section>
+  <dialog id="pin" class="pind" aria-labelledby="pt">
+    <div id="pbody"></div>
+  </dialog>
+  <script src="../shared/vendor/supabase.js"></script>
+  <script src="../shared/config.js"></script>
+  <script src="../shared/supabase-client.js"></script>
+  <script src="../shared/format.js"></script>
+  <script src="../shared/api.js"></script>
+  <script src="../shared/db.js"></script>
+  <script src="../shared/dtr-rules.js"></script>
+  <script src="offline-queue.js"></script>
+  <script src="kiosk.js"></script>
+</body>
+
+</html>

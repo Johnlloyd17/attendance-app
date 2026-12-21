@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Oras Employee Phone</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="phone.css">
+</head>
+
+<body>
+  <div class="stage">
+    <div class="phone">
+      <header class="p-top"><b>Oras</b><span class="av" id="av" aria-hidden="true">--</span></header>
+      <main id="app" class="p-main"></main>
+      <nav class="tabs" id="tabs" aria-label="App"><button data-t="home" aria-current="page">Home</button><button
+          data-t="scan">Scan</button><button data-t="dtr">My DTR</button><button data-t="req">Requests</button></nav>
+    </div>
+    <aside class="proto card">
+      <h2>Prototype controls</h2>
+      <p class="mut">Use this only for testing states.</p>
+      <div class="f"><label for="c-loc">Location override</label><select id="c-loc">
+          <option value="real">Use real GPS</option>
+          <option value="in">Pretend in office</option>
+          <option value="far">Pretend 16.4 km away</option>
+        </select></div>
+      <div class="f"><label for="c-net">Internet</label><select id="c-net">
+          <option value="good">Good</option>
+          <option value="weak">Weak</option>
+        </select></div>
+      <a class="btn s" href="../kiosk/index.html">Open the kiosk</a> <a class="btn s" href="../hr/index.html">Open HR dashboard</a>
+      <p class="mut" style="margin-top:14px">Real scan needs Supabase config, deployed verify-scan function, and an approved device.</p>
+    </aside>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="../shared/config.js"></script>
+  <script src="../shared/supabase-client.js"></script>
+  <script src="../shared/format.js"></script>
+  <script src="../shared/api.js"></script>
+  <script src="../shared/db.js"></script>
+  <script src="../shared/dtr-rules.js"></script>
+  <script src="scanner.js"></script>
+  <script src="phone.js"></script>
+</body>
+
+</html>
