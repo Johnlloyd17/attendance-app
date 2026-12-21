@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oras HR Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="hr.css"></head><body>
+<header class="top"><div class="wrap brandrow"><a class="brand" href="index.html">Oras</a><span class="who">HR Dashboard · Sample data</span></div>
+<nav class="nav" aria-label="Sections"><div class="wrap navin" id="menu"><button data-v="today" aria-current="page">Today</button><button data-v="appr">Approvals <span class="badge" id="badge">0</span></button><button data-v="dtr">DTR and Excel</button><button data-v="black">Blackout</button><span class="grow"></span><a class="btn s sm" href="kiosk.html">Open kiosk</a><a class="btn s sm" href="phone.html">Employee phone</a></div></nav></header>
+<main class="wrap">
+<section id="v-today" class="view">
+ <div class="head"><div><p class="eyebrow">Sample day</p><h1>Today, Thu Dec 17</h1></div></div>
+ <p class="ready" id="bo" hidden></p>
+ <div class="cards"><div class="card"><span>Present</span><b id="n-pre">0</b></div><div class="card"><span>Late</span><b id="n-late">0</b></div><div class="card"><span>Absent</span><b id="n-abs">0</b></div><div class="card"><span>On leave</span><b id="n-lv">0</b></div></div>
+ <div class="two"><div><h2>Needs a look</h2><ul class="flags" id="flags"></ul></div><div><h2>Live scans</h2><ul class="live" id="live"></ul></div></div>
+ <div class="tb"><h2>Everyone</h2><div class="chips" id="chips" role="group" aria-label="Filter"></div></div>
+ <div class="scroll"><table><thead><tr><th>Employee</th><th class="hm">Department</th><th>Time in</th><th class="hm">Time out</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section id="v-appr" class="view" hidden><div class="head"><div><p class="eyebrow">Phones, leave, OT and corrections</p><h1>Approvals</h1></div></div><ul class="appr" id="appr"></ul></section>
+<section id="v-dtr" class="view" hidden><div class="head"><div><p class="eyebrow">Computed automatically</p><h1>DTR and Excel</h1></div><div class="act"><label class="sr" for="per">Cut-off</label><select id="per"><option value="2026-12-01|2026-12-15">Dec 1 to Dec 15, 2026</option><option value="2026-11-16|2026-11-30">Nov 16 to Nov 30, 2026</option></select><button class="btn p" id="xl">Export Excel (CSV)</button></div></div>
+ <p class="ready"><span class="chip ok">Cut-off ready</span> Late, undertime, overtime and holiday are already computed. Old times stay on record, shown struck through.</p>
+ <div class="scroll"><table class="sum"><thead><tr><th>Employee</th><th class="n">Present</th><th class="n">Late (min)</th><th class="n">UT (min)</th><th class="n">OT (h)</th><th class="n">Absent</th><th class="n hm">Leave</th><th class="n hm">Holiday</th><th class="n hm">Holiday work</th><th class="n hm">Blackout</th></tr></thead><tbody id="sum"></tbody></table></div>
+ <div class="tb"><h2 id="dh">Daily record</h2><div><label class="sr" for="who">Employee</label><select id="who"></select></div></div>
+ <div class="scroll"><table><thead><tr><th>Date</th><th>Time in</th><th>Time out</th><th class="n">Late</th><th class="n">UT</th><th class="n">OT</th><th>Status</th></tr></thead><tbody id="day"></tbody></table></div>
+</section>
+<section id="v-black" class="view" hidden><div class="head"><div><p class="eyebrow">When the kiosk could not record</p><h1>Blackout and manual entry</h1></div></div>
+ <p class="ready">Use these for a blackout or a broken kiosk. On a blackout day Late and Absent are not counted. Manual entries stay on record with who entered them and why.</p>
+ <div class="two">
+  <form class="card fm" id="fb" novalidate><h2>Mark blackout / kiosk down</h2>
+   <div class="g2"><div class="f"><label for="b-from">First day</label><input type="date" id="b-from" required></div><div class="f"><label for="b-to">Last day</label><input type="date" id="b-to" required></div></div>
+   <div class="f"><label for="b-why">Reason</label><input id="b-why" value="Blackout" maxlength="60"></div>
+   <div class="err" id="b-err" role="alert"></div><button class="btn p" type="submit">Mark blackout</button></form>
+  <form class="card fm" id="fm" novalidate><h2>Add manual entry</h2>
+   <div class="f"><label for="m-emp">Employee</label><select id="m-emp"></select></div>
+   <div class="f"><label for="m-date">Date</label><input type="date" id="m-date" required></div>
+   <div class="g2"><div class="f"><label for="m-in">Time in</label><input type="time" id="m-in" required></div><div class="f"><label for="m-out">Time out</label><input type="time" id="m-out" required></div></div>
+   <div class="f"><label for="m-why">Reason</label><input id="m-why" value="Blackout" maxlength="60"></div>
+   <div class="err" id="m-err" role="alert"></div><button class="btn p" type="submit">Add entry</button></form>
+ </div>
+ <div class="two"><div><h2>Marked blackouts</h2><ul class="flags" id="blist"></ul></div><div><h2>Manual entries</h2><ul class="live" id="mlist"></ul></div></div>
+</section></main>
+<script src="shared.js"></script><script src="hr.js"></script></body></html>

@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Oras: plan and roadmap</title>
+  <meta name="description"
+    content="The Oras HR attendance plan, shown step by step: flows, rules, DTR formulas, screens, data, tech and the roadmap.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Host+Grotesk:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="shared/base.css">
+  <link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="plan.css">
+</head>
+
+<body>
+  <header>
+    <div class="wrap brandrow"><a class="brand" href="index.html">Oras</a><span class="tag">Plan and roadmap</span></div>
+    <nav class="nav" aria-label="Main">
+      <div class="wrap navin"><a href="index.html">Landing page</a><a href="#roadmap">Roadmap</a><a
+          href="#open">Open questions</a><span class="grow"></span><a class="btn s sm" href="kiosk/index.html">Kiosk</a><a
+          class="btn p sm" href="hr/index.html">HR dashboard</a></div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="band alt phero">
+      <div class="wrap phero-g">
+        <div class="phero-t">
+        <p class="eyebrow">Plan and roadmap</p>
+        <h1>How Oras gets built.</h1>
+        <p class="lead">The whole plan in one place: who uses Oras, how a scan works, the rules, the formulas, and the
+          order of work.</p>
+        <div class="prog" role="group" aria-label="Roadmap progress">
+          <div class="prog-top"><b id="prog-n">0 of 0</b><span>phases marked done in the project plan</span></div>
+          <div class="bar"><i id="prog-bar"></i></div>
+          <p class="trust small">Live checks, like the two-week pilot, still run in the real office with real
+            employees.</p>
+        </div>
+        <div class="acts"><a class="btn p" href="#flows">See how a scan works</a><a class="btn s" href="#roadmap">Go to
+            the roadmap</a><a class="btn s" href="PLAN.md" download>Download PLAN.md</a></div>
+        <p class="trust">Last updated: 2026-12-21. Written from PLAN.md.</p>
+        </div>
+        <a class="frame phero-f" href="#roadmap" aria-label="Go to the roadmap">
+          <div class="frame-bar"><i></i><i></i><i></i><span>oras.example.com/plan#roadmap</span></div>
+          <ol class="mini-tl">
+            <li><i></i>Design prototype</li>
+            <li><i></i>Foundations</li>
+            <li><i></i>Kiosk and QR</li>
+            <li><i></i>Employee phone</li>
+            <li><i></i>PIN and offline</li>
+            <li><i></i>HR dashboard</li>
+            <li><i></i>Requests</li>
+            <li><i></i>DTR and Excel</li>
+            <li><i></i>Blackout fallback</li>
+            <li><i></i>Pilot and hardening</li>
+            <li><i></i>Field work</li>
+          </ol>
+        </a>
+      </div>
+    </section>
+
+    <div class="wrap shell">
+      <nav class="pnav" id="pnav" aria-label="On this page">
+        <a href="#goal" aria-current="true">Goal and users</a>
+        <a href="#flows">Flows</a>
+        <a href="#rules">Rules</a>
+        <a href="#dtr">DTR formulas</a>
+        <a href="#screens">Screens</a>
+        <a href="#data">Data and security</a>
+        <a href="#tech">Tech and offline</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#open">Questions</a>
+      </nav>
+
+      <div class="pbody">
+
+        <!-- 1. GOAL -->
+        <section class="ps" id="goal">
+          <p class="eyebrow">1. Goal and users</p>
+          <h2>From time in to DTR, without chasing anyone.</h2>
+          <p class="big">Employees time in and out by scanning a QR code on an office kiosk with their phone. At cut-off,
+            the DTR and the Excel file are ready, with Late, Undertime (UT), Overtime (OT) and Holiday already computed.
+          </p>
+          <p class="mini">Not in version 1</p>
+          <ul class="pills">
+            <li class="chip mut">Payroll computation</li>
+            <li class="chip mut">Biometric hardware</li>
+            <li class="chip mut">Native mobile apps</li>
+            <li class="chip mut">Multi-company billing</li>
+          </ul>
+          <div class="roles">
+            <div class="card"><span class="ico">E</span>
+              <h3>Employee</h3><small>Own phone, in the browser</small>
+              <p>Scan the kiosk, take a selfie, see their own DTR, file Leave, OT and Correction.</p>
+            </div>
+            <div class="card"><span class="ico">K</span>
+              <h3>Kiosk</h3><small>Tablet or laptop, fixed in the office</small>
+              <p>Shows a rotating QR, accepts PIN entries, shows the latest scans.</p>
+            </div>
+            <div class="card"><span class="ico">M</span>
+              <h3>Manager</h3><small>Phone or desktop</small>
+              <p>Approves Leave, OT and Correction for their team.</p>
+            </div>
+            <div class="card"><span class="ico">H</span>
+              <h3>HR</h3><small>Desktop</small>
+              <p>Dashboard, flags, new-phone approval, requests, DTR and Excel.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. FLOWS -->
+        <section class="ps" id="flows">
+          <p class="eyebrow">2. Main flows</p>
+          <h2>What happens, step by step.</h2>
+          <div class="chips" id="flowtabs" role="group" aria-label="Choose a flow">
+            <button type="button" data-f="f31" aria-pressed="true">Time in with QR</button>
+            <button type="button" data-f="f32" aria-pressed="false">New phone</button>
+            <button type="button" data-f="f33" aria-pressed="false">No phone or weak internet</button>
+            <button type="button" data-f="flow-queue" aria-pressed="false">Queue at the kiosk</button>
+            <button type="button" data-f="f35" aria-pressed="false">Leave, OT, Correction</button>
+            <button type="button" data-f="f36" aria-pressed="false">Cut-off</button>
+            <button type="button" data-f="f37" aria-pressed="false">Blackout</button>
+          </div>
+
+          <div class="flow" id="f31">
+            <h3>Time in with QR (the normal case)</h3>
+            <ol class="steps">
+              <li><span class="n">1</span>
+                <div><b>Open the app and tap Scan</b><p>The employee arrives at the office and opens Oras on their phone.
+                  </p><em class="who">Employee</em></div>
+              </li>
+              <li><span class="n">2</span>
+                <div><b>The kiosk shows a QR</b><p>The code changes every 20 seconds, so a photo of it is useless
+                    soon after.</p><em class="who">Kiosk</em></div>
+              </li>
+              <li><span class="n">3</span>
+                <div><b>The phone scans, the server checks</b><p>Three checks: the QR is current, the phone is a
+                    registered phone, and the phone is inside the office area.</p><em class="who">Server</em></div>
+              </li>
+              <li class="branch" id="flow-far"><span class="n">4</span>
+                <div><b>If the phone is too far, the scan is refused</b><p>The app tells the employee how far away
+                    they are and what to do next. Asking for field work comes later (Phase 10).</p>
+                  <div class="msg" role="note"><b>You're outside the office area</b>You're about 16.4 km from
+                    [office name]. Time in at the office, or ask your manager if you're on field work today.</div>
+                  <em class="who">Phone</em>
+                </div>
+              </li>
+              <li><span class="n">5</span>
+                <div><b>A quick selfie with a random pose</b><p>For example "turn your head left". HR can review
+                    it. Automatic matching can come later.</p><em class="who">Phone</em></div>
+              </li>
+              <li><span class="n">6</span>
+                <div><b>The server saves the record</b><p>The time recorded is the moment of the scan (step 3), not the
+                    moment the selfie finished.</p><em class="who">Server</em></div>
+              </li>
+              <li><span class="n">7</span>
+                <div><b>The kiosk confirms</b><p>"Maria Santos, Time in, 8:02:14 AM". The first scan of the day is Time
+                    in, the next is Time out.</p><em class="who">Kiosk</em></div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="flow" id="f32" hidden>
+            <h3>New phone</h3>
+            <ol class="steps">
+              <li><span class="n">1</span>
+                <div><b>Scan from a new phone</b><p>A new phone cannot time anyone in until HR approves it.</p><em
+                    class="who">Phone</em></div>
+              </li>
+              <li><span class="n">2</span>
+                <div><b>Tap "Ask HR to approve this phone"</b><p>The request goes to HR.</p><em class="who">Employee</em>
+                </div>
+              </li>
+              <li><span class="n">3</span>
+                <div><b>HR approves in Approvals</b><p>The phone becomes tied to that employee. A phone used by two
+                    employees raises a flag.</p><em class="who">HR</em></div>
+              </li>
+              <li class="branch"><span class="n">4</span>
+                <div><b>Meanwhile, use the kiosk PIN</b><p>The employee can still time in at the kiosk.</p><em
+                    class="who">Kiosk</em></div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="flow" id="f33" hidden>
+            <h3>No phone or weak internet</h3>
+            <ol class="steps">
+              <li><span class="n">1</span>
+                <div><b>Employee ID and PIN at the kiosk</b><p>4-digit PIN, only at the kiosk.</p><em
+                    class="who">Kiosk</em></div>
+              </li>
+              <li><span class="n">2</span>
+                <div><b>Selfie pose</b><p>The selfie pose is still required.</p><em class="who">Kiosk</em></div>
+              </li>
+              <li class="branch"><span class="n">3</span>
+                <div><b>If the kiosk is offline, it keeps the record</b><p>The entry is stored on the kiosk with its
+                    original time.</p><em class="who">Kiosk</em></div>
+              </li>
+              <li><span class="n">4</span>
+                <div><b>Synced when internet returns</b><p>The original scan time is kept. <a href="#tech">See how
+                      sync works.</a></p><em class="who">Server</em></div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="flow" id="flow-queue" hidden>
+            <h3>Queue at the kiosk</h3>
+            <ol class="steps">
+              <li><span class="n">1</span>
+                <div><b>The scan time is the record</b><p>The time is saved at the scan, not when the person finishes the
+                    selfie or walks away.</p><em class="who">Server</em></div>
+              </li>
+              <li><span class="n">2</span>
+                <div><b>A queue never makes anyone late</b><p>Waiting in line costs nothing, because the record already
+                    has the time they scanned.</p><em class="who">Everyone</em></div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="flow" id="f35" hidden>
+            <h3>Leave, OT and Correction</h3>
+            <ol class="steps">
+              <li><span class="n">1</span>
+                <div><b>File it on the phone</b><p>Leave, OT or Correction, with the date and a reason.</p><em
+                    class="who">Employee</em></div>
+              </li>
+              <li><span class="n">2</span>
+                <div><b>The manager or HR approves or rejects</b><p>Pending requests show in Approvals.</p><em
+                    class="who">Manager or HR</em></div>
+              </li>
+              <li><span class="n">3</span>
+                <div><b>Approved OT adds to the DTR</b><p>Only approved hours count as OT.</p><em
+                    class="who">Server</em></div>
+              </li>
+              <li><span class="n">4</span>
+                <div><b>An approved Correction replaces the time used</b><p>The old time stays visible, struck
+                    through. Old times are never deleted.</p><em class="who">Server</em></div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="flow" id="f36" hidden>
+            <h3>Cut-off</h3>
+            <ol class="steps">
+              <li><span class="n">1</span>
+                <div><b>The cut-off date arrives</b><p>Cut-off periods: 1st to 15th, and 16th to end of month (to
+                    confirm).</p><em class="who">Calendar</em></div>
+              </li>
+              <li><span class="n">2</span>
+                <div><b>The DTR is ready</b><p>One row per employee per day, with Late, UT, OT and Holiday
+                    computed.</p><em class="who">Server</em></div>
+              </li>
+              <li><span class="n">3</span>
+                <div><b>HR exports to Excel</b><p>One file, ready to check and send on.</p><em class="who">HR</em></div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="flow" id="f37" hidden>
+            <h3>Blackout or kiosk down</h3>
+            <ol class="steps">
+              <li><span class="n">1</span>
+                <div><b>The kiosk is off</b><p>A blackout or a broken device. Nobody can time in.</p><em
+                    class="who">Office</em></div>
+              </li>
+              <li><span class="n">2</span>
+                <div><b>Use the paper logbook</b><p>At the guard or HR desk.</p><em class="who">Employee</em></div>
+              </li>
+              <li><span class="n">3</span>
+                <div><b>HR enters the times afterwards</b><p>As a Correction or a manual entry with the reason
+                    "blackout". The record shows who entered it and why.</p><em class="who">HR</em></div>
+              </li>
+              <li class="branch"><span class="n">4</span>
+                <div><b>Whole office dark all day?</b><p>HR marks the day as a blackout, so nobody becomes Late or Absent
+                    for it.</p><em class="who">HR</em></div>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- 3. RULES -->
+        <section class="ps" id="rules">
+          <p class="eyebrow">3. Rules</p>
+          <h2>The decisions we keep consistent.</h2>
+          <div class="tools">
+            <div class="search"><label class="sr" for="rsearch">Search the rules</label><input id="rsearch" type="search"
+                placeholder="Search the rules, for example QR or PIN" autocomplete="off"></div>
+            <div class="chips" id="rchips" role="group" aria-label="Filter rules">
+              <button type="button" data-c="all" aria-pressed="true">All</button>
+              <button type="button" data-c="qr" aria-pressed="false">QR</button>
+              <button type="button" data-c="loc" aria-pressed="false">Location</button>
+              <button type="button" data-c="phone" aria-pressed="false">Phone and PIN</button>
+              <button type="button" data-c="offline" aria-pressed="false">Offline</button>
+              <button type="button" data-c="records" aria-pressed="false">Records</button>
+              <button type="button" data-c="flags" aria-pressed="false">Flags</button>
+            </div>
+          </div>
+          <p class="mini" id="rcount" aria-live="polite">12 rules</p>
+          <div class="rgrid" id="rgrid">
+            <article class="rule" data-c="qr">
+              <h3>QR rotation</h3>
+              <p class="r">New code every 20 seconds.</p>
+              <p class="nt">Old codes are rejected. Allow about 5 seconds of grace for slow phones (to confirm).</p>
+            </article>
+            <article class="rule" data-c="qr">
+              <h3>QR content</h3>
+              <p class="r">A signed token: kiosk ID, time, random value.</p>
+              <p class="nt">Server checks the signature and age. One scan per token per person. The prototype draws a
+                sample pattern only.</p>
+            </article>
+            <article class="rule" data-c="loc">
+              <h3>Office area</h3>
+              <p class="r">Phone GPS must be inside a circle around the office.</p>
+              <p class="nt">Default radius 100 m (to confirm). Show distance in km when outside.</p>
+            </article>
+            <article class="rule" data-c="loc">
+              <h3>Outside message</h3>
+              <p class="r">Show the distance in km, the office name, and what to do next.</p>
+              <p class="nt">Wording is in the first flow. The field-work request comes later (Phase 10).</p>
+            </article>
+            <article class="rule" data-c="phone">
+              <h3>Selfie</h3>
+              <p class="r">Random pose each time.</p>
+              <p class="nt">Version 1: stored and reviewable by HR. Automatic matching can come later.</p>
+            </article>
+            <article class="rule" data-c="phone">
+              <h3>New phone</h3>
+              <p class="r">HR must approve first.</p>
+              <p class="nt">Device is tied to the employee. A phone used by two employees raises a flag.</p>
+            </article>
+            <article class="rule" data-c="phone">
+              <h3>PIN</h3>
+              <p class="r">4 digits per employee, only at the kiosk.</p>
+              <p class="nt">Lock after 5 wrong tries (to confirm). Selfie pose still required.</p>
+            </article>
+            <article class="rule" data-c="offline">
+              <h3>Offline</h3>
+              <p class="r">Kiosk saves PIN records with its own clock.</p>
+              <p class="nt">Sync later. Flag records that arrive late or with clock drift.</p>
+            </article>
+            <article class="rule" data-c="offline">
+              <h3>Time source</h3>
+              <p class="r">Server time for QR scans, kiosk time for offline PIN records.</p>
+              <p class="nt">The saved time is the scan time.</p>
+            </article>
+            <article class="rule" data-c="records">
+              <h3>Corrections</h3>
+              <p class="r">Old time is kept, struck through, with who approved and why.</p>
+              <p class="nt">Never delete.</p>
+            </article>
+            <article class="rule" data-c="records">
+              <h3>Blackout</h3>
+              <p class="r">HR can mark a day or period as "kiosk down".</p>
+              <p class="nt">Late and Absent are not counted for that period.</p>
+            </article>
+            <article class="rule" data-c="flags">
+              <h3>Flags</h3>
+              <p class="r">Scan from far away, odd hours, same phone for 2 people, pose mismatch, missing time-out, wrong
+                PIN tries, late sync.</p>
+              <p class="nt">HR can mark each flag reviewed.</p>
+            </article>
+          </div>
+          <p class="empty" id="rempty" hidden>No rule matches. Try another word or choose All.</p>
+        </section>
+
+        <!-- 4. DTR -->
+        <section class="ps" id="dtr">
+          <p class="eyebrow">4. DTR formulas</p>
+          <h2>How Late, UT and OT are computed.</h2>
+          <p class="big">Version 1 defaults, to confirm with HR. Default schedule 8:00 AM to 5:00 PM, 1 hour break.</p>
+          <div class="fgrid2">
+            <div class="card fx"><span class="chip warn">Late</span>
+              <p><b>Time in</b> minus <b>start time</b>, if positive. Minutes.</p>
+            </div>
+            <div class="card fx"><span class="chip warn">Undertime (UT)</span>
+              <p><b>End time</b> minus <b>time out</b>, if positive. Minutes.</p>
+            </div>
+            <div class="card fx"><span class="chip ok">Overtime (OT)</span>
+              <p>Only hours with an <b>approved OT request</b>. Clocking out late alone does not create OT.</p>
+            </div>
+            <div class="card fx"><span class="chip bad">Absent</span>
+              <p>A working day with no record, no approved leave, and not a holiday.</p>
+            </div>
+            <div class="card fx"><span class="chip mut">On leave</span>
+              <p>A working day covered by approved leave.</p>
+            </div>
+            <div class="card fx"><span class="chip mut">Holiday</span>
+              <p>A holiday with no work shows as Holiday. With work, it shows as Holiday work. Pay multipliers are a
+                payroll matter, to confirm with HR.</p>
+            </div>
+            <div class="card fx wide"><span class="chip mut">Corrections</span>
+              <p>A correction changes the time used for Late and UT. The old time stays in the record.</p>
+            </div>
+          </div>
+
+          <div class="calc card" id="calc">
+            <div>
+              <h3>Try it</h3>
+              <p class="nt">An illustration of the version 1 defaults. It is not a payroll tool.</p>
+              <div class="cgrid">
+                <div class="f"><label for="c-start">Start time</label><input id="c-start" type="time" value="08:00"></div>
+                <div class="f"><label for="c-end">End time</label><input id="c-end" type="time" value="17:00"></div>
+                <div class="f"><label for="c-grace">Grace (min)</label><input id="c-grace" type="number" min="0"
+                    value="0"></div>
+                <div class="f"><label for="c-in">Time in</label><input id="c-in" type="time" value="08:19"></div>
+                <div class="f"><label for="c-out">Time out</label><input id="c-out" type="time" value="17:00"></div>
+                <div class="f"><label for="c-ot">Approved OT (hours)</label><input id="c-ot" type="number" min="0"
+                    step="0.5" value="0"></div>
+              </div>
+            </div>
+            <div class="cout" aria-live="polite">
+              <div class="res"><span>Late</span><b id="o-late">0</b><small>min</small></div>
+              <div class="res"><span>Undertime</span><b id="o-ut">0</b><small>min</small></div>
+              <div class="res"><span>Overtime</span><b id="o-ot">0</b><small>hours</small></div>
+              <p id="o-status"></p>
+              <p class="nt">Minutes inside the grace time are not counted as late. How grace works is to confirm with
+                HR.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. SCREENS -->
+        <section class="ps" id="screens">
+          <p class="eyebrow">5. Screens</p>
+          <h2>Four places, one design.</h2>
+          <div class="sgrid">
+            <article class="frame">
+              <div class="frame-bar"><i></i><i></i><i></i><span>oras.example.com/kiosk</span></div>
+              <div class="sbody">
+                <h3>Kiosk</h3>
+                <ul>
+                  <li>Clock and a rotating QR with a 20-second ring</li>
+                  <li>Latest scans with the result</li>
+                  <li>PIN button, offline indicator (QR greyed, "PIN only until internet returns")</li>
+                  <li>Waiting-to-sync count, amber after 30 minutes</li>
+                </ul>
+                <a class="btn s sm" href="kiosk/index.html">Open the kiosk</a>
+              </div>
+            </article>
+            <article class="frame">
+              <div class="frame-bar"><i></i><i></i><i></i><span>oras.example.com/app</span></div>
+              <div class="sbody">
+                <h3>Employee phone</h3>
+                <ul>
+                  <li>Home, Scan, selfie, success</li>
+                  <li>Too-far screen and new-phone-blocked screen</li>
+                  <li>My DTR</li>
+                  <li>Requests: Leave, OT and Correction with status</li>
+                </ul>
+                <a class="btn s sm" href="phone/index.html">Open the phone app</a>
+              </div>
+            </article>
+            <article class="frame">
+              <div class="frame-bar"><i></i><i></i><i></i><span>oras.example.com/hr</span></div>
+              <div class="sbody">
+                <h3>HR dashboard</h3>
+                <ul>
+                  <li>Today: present, late, absent, on leave, flags, live scans, blackout banner</li>
+                  <li>Approvals: new phones, leave, OT, corrections</li>
+                  <li>DTR and Excel: struck-through old times, Blackout and "Entered by HR" marks</li>
+                  <li>Blackout, manual entry and Settings</li>
+                </ul>
+                <a class="btn s sm" href="hr/index.html">Open the dashboard</a>
+              </div>
+            </article>
+            <article class="frame">
+              <div class="frame-bar"><i></i><i></i><i></i><span>oras.example.com</span></div>
+              <div class="sbody">
+                <h3>Landing page</h3>
+                <ul>
+                  <li>What Oras is and why not a logbook</li>
+                  <li>Features, download, blog and this plan</li>
+                  <li>Marketing only</li>
+                </ul>
+                <a class="btn s sm" href="index.html">Open the landing page</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 6. DATA AND SECURITY -->
+        <section class="ps" id="data">
+          <p class="eyebrow">6. Data and security</p>
+          <h2>What we store, and how we protect it.</h2>
+          <p class="mini">Data tables, first draft</p>
+          <div class="tgrid">
+            <div class="tbl"><h4>employee</h4><p>id, name, department, schedule_id, pin_hash, active</p></div>
+            <div class="tbl"><h4>device</h4><p>id, employee_id, label, status (pending, approved, revoked), approved_by, approved_at</p></div>
+            <div class="tbl"><h4>kiosk</h4><p>id, name, latitude, longitude, radius_m, secret</p></div>
+            <div class="tbl wide"><h4>scan</h4><p>id, employee_id, device_id or null, kiosk_id, via (qr or pin), scanned_at, received_at, lat, lng, distance_m, result, selfie_path, pose, flags</p></div>
+            <div class="tbl"><h4>attendance_day</h4><p>employee_id, date, first_in, last_out, status, late_min, ut_min, ot_hours, holiday_type</p></div>
+            <div class="tbl keep"><h4>time_edit</h4><span class="chip ok">rows are never deleted</span><p>id, employee_id, date, old_in, old_out, new_in, new_out, reason, requested_by, approved_by</p></div>
+            <div class="tbl"><h4>request</h4><p>id, employee_id, type (leave, ot, correction, phone), details, status, decided_by, decided_at</p></div>
+            <div class="tbl"><h4>holiday</h4><p>date, name, type</p></div>
+            <div class="tbl"><h4>schedule</h4><p>id, start, end, break, grace_min</p></div>
+            <div class="tbl"><h4>audit_log</h4><p>who, what, when</p></div>
+          </div>
+          <p class="mini">Security and privacy</p>
+          <ul class="checks">
+            <li><b>Signed QR.</b> Short-lived and single-use, so a photo of it is useless after 20 seconds.</li>
+            <li><b>Personal data.</b> Location and selfies need consent, only what is needed, a retention period, and
+              limited viewers. Follow the Data Privacy Act of 2012 (Philippines) and confirm details with the
+              organization's data protection officer.</li>
+            <li><b>GPS can be faked.</b> The rotating QR proves presence at the kiosk, the selfie pose adds a second
+              check, and HR flags unusual patterns. It is a deterrent, not a guarantee.</li>
+            <li><b>PINs are stored hashed.</b> Kiosk sessions are locked to a kiosk device.</li>
+            <li><b>Audit log.</b> Every approval and edit is written to it.</li>
+          </ul>
+        </section>
+
+        <!-- 7. TECH AND OFFLINE -->
+        <section class="ps" id="tech">
+          <p class="eyebrow">7. Tech and offline</p>
+          <h2>The stack, and what happens without internet.</h2>
+          <div class="techgrid">
+            <div class="card"><span class="chip ok">Decided</span>
+              <h3>Supabase</h3>
+              <p>Hosted PostgreSQL with login, file storage for selfies, APIs and live updates. A few small server
+                functions: signed rotating QR, office-distance check, DTR computation.</p>
+            </div>
+            <div class="card"><span class="chip ok">Decided</span>
+              <h3>Plain HTML, CSS and JS</h3>
+              <p>As in the prototype, installable as a PWA so the kiosk can work offline.</p>
+            </div>
+            <div class="card"><span class="chip mut">Planned</span>
+              <h3>QR, selfie and Excel</h3>
+              <p>Browser camera API with a scanning library (test on low-end phones). Camera capture with a random
+                pose, HR review in v1. A server-side library writes the .xlsx file.</p>
+            </div>
+            <div class="card"><span class="chip warn">Later option</span>
+              <h3>Laravel with PostgreSQL</h3>
+              <p>On an office server, only if the office needs the data kept in-house. Decide after the pilot.</p>
+            </div>
+            <div class="card"><span class="chip bad">Not used</span>
+              <h3>Spreadsheet or MongoDB</h3>
+              <p>A spreadsheet is only the Excel export. MongoDB would work, but our data is relational.</p>
+            </div>
+          </div>
+          <p class="nt">Supabase free plan: check current limits before use. Free projects can pause after inactivity.
+            Fine for the prototype and pilot. For real use, selfies and location are personal data, so use a paid plan
+            or an office server.</p>
+
+          <h3 class="sub">Offline and sync (kiosk)</h3>
+          <ol class="line" aria-label="How offline sync works">
+            <li><b>PIN entry</b>at the kiosk, no internet</li>
+            <li><b>Saved in the queue</b>IndexedDB: ID, original time, selfie</li>
+            <li><b>Internet returns</b>or a retry every 30 seconds</li>
+            <li><b>Send oldest first</b>to Supabase</li>
+            <li><b>Supabase confirms</b>then the kiosk deletes the entry</li>
+          </ol>
+          <div class="two">
+            <div class="card">
+              <h3>Good to know</h3>
+              <ul class="plain">
+                <li>The same ID sent twice is saved once, so a retry never makes a duplicate.</li>
+                <li>While offline the kiosk accepts PIN only, because the QR cannot be checked without the server.</li>
+                <li>Closing the browser or turning off the device does not delete the queue.</li>
+                <li>Data is lost only if site data is cleared, the browser clears data on exit, it is a private window,
+                  or the disk is nearly full.</li>
+                <li>HR sees flags for late-synced entries, clock drift, and entries unsynced for about 30 minutes.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Kiosk setup checklist</h3>
+              <ul class="tick" id="kcheck">
+                <li><label><input type="checkbox" data-k="1"> One dedicated device. A tablet is better, its battery
+                    survives short blackouts.</label></li>
+                <li><label><input type="checkbox" data-k="2"> A desktop needs a small UPS for the PC, monitor and
+                    router.</label></li>
+                <li><label><input type="checkbox" data-k="3"> Chrome or Edge, installed as an app, full-screen on
+                    start. Screen never sleeps.</label></li>
+                <li><label><input type="checkbox" data-k="4"> No private mode. "Clear data on exit" turned off. Enough
+                    free disk.</label></li>
+                <li><label><input type="checkbox" data-k="5"> On from before the first shift until after the last
+                    time-out.</label></li>
+                <li><label><input type="checkbox" data-k="6"> Backup for blackouts: paper logbook, then an HR
+                    Correction or manual entry.</label></li>
+              </ul>
+              <p class="nt">Your ticks are saved in this browser only.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. ROADMAP -->
+        <section class="ps" id="roadmap">
+          <p class="eyebrow">8. Roadmap</p>
+          <h2>Eleven phases, each with a check.</h2>
+          <div class="rm-top"><p class="big">Each phase ends when its acceptance check passes.</p><button class="btn s sm"
+              type="button" id="expall" aria-pressed="false">Show all checks</button></div>
+          <ol class="tl" id="tl">
+            <li class="ph" data-done>
+              <button type="button" class="ph-h" aria-expanded="false"><span class="dot"></span><span class="pt"><small>Phase
+                    0</small><b>Design prototype</b></span><span class="chip ok">Done</span></button>
+              <div class="ph-b" hidden><p>Landing page, kiosk, employee phone, HR dashboard with sample data, this
+                  plan.</p>
+                <p class="chk"><b>Check:</b> every flow in the flows section can be clicked through.</p>
+              </div>
+            </li>
+            <li class="ph" data-done>
+              <button type="button" class="ph-h" aria-expanded="false"><span class="dot"></span><span class="pt"><small>Phase
+                    1</small><b>Foundations</b></span><span class="chip ok">Done</span></button>
+              <div class="ph-b" hidden><p>Set up Supabase. Employees, schedules, holidays, HR login, audit log.</p>
+                <p class="chk"><b>Check:</b> HR can add an employee and a schedule.</p>
+              </div>
+            </li>
+            <li class="ph" data-done>
+              <button type="button" class="ph-h" aria-expanded="false"><span class="dot"></span><span class="pt"><small>Phase
+                    2</small><b>Kiosk and QR</b></span><span class="chip ok">Done</span></button>
+              <div class="ph-b" hidden><p>Kiosk registration, signed rotating QR, office location per kiosk.</p>
+                <p class="chk"><b>Check:</b> an old QR is rejected; the QR changes every 20 seconds.</p>
+              </div>
+            </li>
+            <li class="ph" data-done>
+              <button type="button" class="ph-h" aria-expanded="false"><span class="dot"></span><span class="pt"><small>Phase
+                    3</small><b>Employee phone</b></span><span class="chip ok">Done</span></button>
+              <div class="ph-b" hidden><p>Login, scan, location check with distance, selfie with random pose, device
+                  registration and HR approval.</p>
+                <p class="chk"><b>Check:</b> a new phone cannot time in until approved; a phone outside the area is
+                  refused with the distance.</p>
+              </div>
+            </li>
+            <li class="ph" data-done>
+              <button type="button" class="ph-h" aria-expanded="false"><span class="dot"></span><span class="pt"><small>Phase
+                    4</small><b>PIN and offline</b></span><span class="chip ok">Done</span></button>
+              <div class="ph-b" hidden><p>PIN entry at the kiosk, IndexedDB offline queue, sync without duplicates,
+                  late-sync flag, persistent storage, kiosk setup checklist.</p>
+                <p class="chk"><b>Check:</b> records made offline sync with their original times.</p>
+              </div>
+            </li>
+            <li class="ph" data-done>
+              <button type="button" class="ph-h" aria-expanded="false"><span class="dot"></span><span class="pt"><small>Phase
+                    5</small><b>HR dashboard</b></span><span class="chip ok">Done</span></button>
+              <div class="ph-b" hidden><p>Present, late, absent, on leave, live scans, flags and review.</p>
+                <p class="chk"><b>Check:</b> a scan from far away shows up as a flag within a minute.</p>
+              </div>
+            </li>
+            <li class="ph" data-done>
+              <button type="button" class="ph-h" aria-expanded="false"><span class="dot"></span><span class="pt"><small>Phase
+                    6</small><b>Requests</b></span><span class="chip ok">Done</span></button>
+              <div class="ph-b" hidden><p>Leave, OT, Correction filed on the phone, manager and HR approval,
+                  struck-through history.</p>
+                <p class="chk"><b>Check:</b> an approved correction keeps the old time visible.</p>
+              </div>
+            </li>
+            <li class="ph" data-done>
+              <button type="button" class="ph-h" aria-expanded="false"><span class="dot"></span><span class="pt"><small>Phase
+                    7</small><b>DTR and Excel</b></span><span class="chip ok">Done</span></button>
+              <div class="ph-b" hidden><p>Daily computation, cut-off summary, .xlsx export.</p>
+                <p class="chk"><b>Check:</b> a sample month matches a hand-computed DTR.</p>
+              </div>
+            </li>
+            <li class="ph" data-done>
+              <button type="button" class="ph-h" aria-expanded="false"><span class="dot"></span><span class="pt"><small>Phase
+                    8</small><b>Blackout fallback</b></span><span class="chip ok">Done</span></button>
+              <div class="ph-b" hidden><p>HR "mark blackout / kiosk down" for a day or period, manual entry with
+                  reason, paper-log procedure.</p>
+                <p class="chk"><b>Check:</b> a marked blackout day shows no Late or Absent, and manual entries show who
+                  entered them.</p>
+              </div>
+            </li>
+            <li class="ph" data-done>
+              <button type="button" class="ph-h" aria-expanded="false"><span class="dot"></span><span class="pt"><small>Phase
+                    9</small><b>Pilot and hardening</b></span><span class="chip ok">Done</span></button>
+              <div class="ph-b" hidden><p>One office, real kiosk, feedback, privacy review, backups.</p>
+                <p class="chk"><b>Check:</b> two weeks with no blocking issue.</p>
+              </div>
+            </li>
+            <li class="ph" data-done>
+              <button type="button" class="ph-h" aria-expanded="false"><span class="dot"></span><span class="pt"><small>Phase
+                    10</small><b>Field work (after the pilot)</b></span><span class="chip ok">Done</span></button>
+              <div class="ph-b" hidden><p>On the "You're outside the office area" screen, add "I'm on field work today".
+                  The employee files a Field work request, the manager approves, and approved field work lets the
+                  employee time in from outside the area with a flag and their location saved.</p>
+                <p class="chk"><b>Check:</b> a field-work scan is accepted only with an approved request for that day.
+                </p>
+              </div>
+            </li>
+          </ol>
+          <p class="nt">Phases are marked when implemented in the project. Live checks, especially the Phase 9 two-week
+            pilot, still run with the real office, kiosk and employees.</p>
+        </section>
+
+        <!-- 9. OPEN QUESTIONS AND WORDS -->
+        <section class="ps" id="open">
+          <p class="eyebrow">9. Open questions</p>
+          <h2>What we still need to decide.</h2>
+          <ol class="qs">
+            <li>What are the exact schedules, grace period and cut-off dates?</li>
+            <li>Which holidays apply, and how should holiday work appear in the Excel file?</li>
+            <li>Office radius: 100 m, or larger for a big compound?</li>
+            <li>Who is a manager, and can a manager approve their own team only?</li>
+            <li>How long do we keep selfies and location data?</li>
+            <li>Hosting: local server or cloud? What does the kiosk do when the network is down for a long time?</li>
+            <li>Do we need more than one kiosk or office?</li>
+            <li>Language of the app: English only, or English and Filipino?</li>
+            <li>Field work: who approves it, and may it be requested for several days at once?</li>
+            <li>Blackout: who may mark a blackout, and is the paper logbook accepted as proof?</li>
+          </ol>
+          <h3 class="sub">Words</h3>
+          <dl class="words">
+            <div><dt>DTR</dt><dd>Daily Time Record.</dd></div>
+            <div><dt>UT</dt><dd>Undertime, leaving before the end of the shift.</dd></div>
+            <div><dt>OT</dt><dd>Overtime, approved work after the shift.</dd></div>
+            <div><dt>Cut-off</dt><dd>The date a pay period closes.</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+
+    <section class="band alt cta">
+      <div class="wrap">
+        <div class="card close">
+          <div>
+            <h2>Ready to try it?</h2>
+            <p>Open the dashboard, try the kiosk, or go back to the landing page.</p>
+          </div>
+          <div class="acts"><a class="btn p" href="hr/index.html">Open the HR dashboard</a><a class="btn s"
+              href="kiosk/index.html">Try the kiosk</a><a class="btn s" href="#top">Back to top</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="band inv">
+    <div class="wrap">
+      <div class="fgrid">
+        <div><b class="fb">Oras</b>
+          <p>HR attendance by QR kiosk. A design prototype with sample data.</p>
+        </div>
+        <div>
+          <h4>Product</h4><a href="kiosk/index.html">Kiosk</a><a href="phone/index.html">Employee phone</a><a
+            href="hr/index.html">HR dashboard</a>
+        </div>
+        <div>
+          <h4>Learn</h4><a href="index.html#compare">Compare</a><a href="index.html#features">Features</a><a
+            href="#roadmap">Plan and roadmap</a>
+        </div>
+        <div>
+          <h4>Help</h4><a href="index.html#download">Download</a><a href="index.html#blog">Blog</a><a
+            href="#open">Open questions</a>
+        </div>
+      </div>
+      <div class="fbase"><span>&copy; 2026 Oras prototype</span><span class="soc"><a href="#top">Facebook</a><a
+            href="#top">LinkedIn</a><a href="#top">GitHub</a></span><span>Sample data only. Social links are
+          placeholders.</span></div>
+    </div>
+  </footer>
+  <script src="plan.js"></script>
+</body>
+
+</html>
