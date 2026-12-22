@@ -1,5 +1,11 @@
 // Sample data and localStorage API for the Oras prototype (no real backend yet).
-const EMP = [
+const DEMO_CLEARED_KEY = "oras_demo_cleared";
+const Demo = {
+  cleared() { return Store.get(DEMO_CLEARED_KEY, false) === true; },
+  clear() { Store.set(DEMO_CLEARED_KEY, true); },
+  restore() { try { localStorage.removeItem(DEMO_CLEARED_KEY); } catch (e) {} },
+};
+const EMP_DEFAULT = [
   { id: "E001", name: "Maria Santos", dept: "Accounting", pin: "1234" },
   { id: "E002", name: "Juan Dela Cruz", dept: "Operations", pin: "2345" },
   { id: "E003", name: "Ana Reyes", dept: "HR", pin: "3456" },
@@ -11,6 +17,7 @@ const EMP = [
   { id: "E009", name: "Nina Castillo", dept: "HR", pin: "9012" },
   { id: "E010", name: "Ramon Flores", dept: "IT", pin: "0123" },
 ];
+const EMP = EMP_DEFAULT;
 const ME = "E001",
   OFFICE = "Main Office",
   SHIFT = { start: 480, end: 1020, grace: 0 }; // minutes from midnight: 8:00 to 17:00
@@ -20,6 +27,8 @@ const HOL = {
   "2026-12-25": { name: "Christmas Day", type: "Regular" },
 };
 const emp = (id) => EMP.find((e) => e.id === id);
+const demoEmployees = () => (Demo.cleared() ? [] : EMP);
+const demoHolidays = () => (Demo.cleared() ? {} : HOL);
 // ---- Requests (shared by phone and HR through localStorage) ----
 const SEED = [
   { id: "R1", emp: "E006", type: "Phone", detail: "New phone: Samsung A54", date: "2026-12-17", status: "Pending" },
@@ -31,7 +40,11 @@ const SEED = [
 const Req = {
   all() {
     let a = Store.get("oras_req", null);
-    if (!a) { a = SEED; Store.set("oras_req", a); }
+    if (!a) {
+      if (Demo.cleared()) return [];
+      a = SEED.slice();
+      Store.set("oras_req", a);
+    }
     return a;
   },
   save(a) { Store.set("oras_req", a); },

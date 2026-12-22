@@ -21,13 +21,26 @@
   background: var(--bg);
   z-index: 5;
 }
+.navrow {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
 .navin {
   display: flex;
   align-items: center;
   gap: 28px;
-  min-height: 60px;
+  min-height: 44px;
   font: 500 15px var(--b);
-  overflow-x: auto;
+}
+.nav-main,
+.nav-side {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.nav-side {
+  margin-left: auto;
 }
 .navin a:not(.btn) {
   text-decoration: none;
@@ -43,8 +56,11 @@
 .navin .btn {
   flex: none;
 }
+.menu-btn {
+  display: none;
+}
 .band {
-  padding: 128px 0 85px;
+  padding: 128px 0 88px;
 }
 .band.alt {
   background: var(--alt);
@@ -54,13 +70,13 @@
   color: var(--invt);
 }
 h1 {
-  font-size: 83px;
+  font-size: clamp(42px, 7vw, 83px);
   letter-spacing: -0.035em;
   line-height: 0.98;
   max-width: 12ch;
 }
 h2 {
-  font-size: 56px;
+  font-size: clamp(32px, 5vw, 56px);
   margin: 12px 0 40px;
   max-width: 16ch;
 }
@@ -102,6 +118,7 @@ h2 {
     monospace;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 .cmd.big {
   max-width: none;
@@ -121,9 +138,12 @@ h2 {
 }
 .nums {
   display: flex;
-  gap: 36px;
+  gap: 24px 36px;
   margin: 28px 0 0;
   flex-wrap: wrap;
+}
+.nums > div {
+  min-width: 0;
 }
 .nums dt {
   font-size: 13px;
@@ -131,7 +151,8 @@ h2 {
 }
 .nums dd {
   margin: 0;
-  font: 500 44px/1.1 var(--d);
+  font: 500 clamp(32px, 5vw, 44px) / 1.1 var(--d);
+  font-variant-numeric: tabular-nums;
 }
 .hero-f {
   background: #141314;
@@ -200,8 +221,18 @@ h2 {
   border-radius: 8px;
   padding: 10px 12px;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
   font-size: 13px;
+  min-width: 0;
+}
+.kf b,
+.kf span {
+  white-space: nowrap;
+}
+.kf b {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .kf small {
   grid-column: 1/-1;
@@ -220,6 +251,9 @@ h2 {
   grid-template-columns: 1fr 1fr;
   gap: 20px;
 }
+.cmp .card {
+  padding: 28px;
+}
 .cmp h3 {
   font-size: 30px;
   margin-bottom: 16px;
@@ -228,7 +262,7 @@ h2 {
   list-style: none;
   padding: 0;
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 .cmp li b {
   display: block;
@@ -236,6 +270,7 @@ h2 {
 }
 .cmp li {
   color: var(--ink2);
+  overflow-wrap: anywhere;
 }
 .note {
   color: var(--mut);
@@ -256,6 +291,8 @@ h2 {
   text-align: center;
   font: 500 19px var(--d);
   border-left: 1px solid var(--line);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .logos li:first-child {
   border-left: 0;
@@ -271,13 +308,14 @@ h2 {
   order: 2;
 }
 .rt h3 {
-  font-size: 40px;
+  font-size: clamp(28px, 4vw, 40px);
   margin-bottom: 14px;
 }
 .rt p {
   color: var(--ink2);
   margin-bottom: 22px;
   max-width: 38ch;
+  overflow-wrap: anywhere;
 }
 .pmock {
   display: grid;
@@ -299,11 +337,13 @@ h2 {
   font: 500 26px/1.1 var(--d);
 }
 .pm2 b {
-  font: 500 40px var(--d);
+  font: 500 clamp(30px, 4vw, 40px) var(--d);
+  white-space: nowrap;
 }
 .pm1 small,
 .pm2 small {
   color: var(--mut);
+  overflow-wrap: anywhere;
 }
 .face {
   width: 70px;
@@ -323,14 +363,17 @@ h2 {
   background: var(--alt);
   border-radius: 10px;
   padding: 12px;
+  min-width: 0;
 }
 .hc span {
   font-size: 12px;
   color: var(--mut);
+  white-space: nowrap;
 }
 .hc b {
   display: block;
-  font: 500 34px var(--d);
+  font: 500 clamp(28px, 4vw, 34px) var(--d);
+  font-variant-numeric: tabular-nums;
 }
 .hmock ul {
   grid-column: 1/-1;
@@ -338,6 +381,7 @@ h2 {
   padding: 0;
   display: grid;
   gap: 8px;
+  min-width: 0;
 }
 .hmock li {
   background: var(--alt);
@@ -347,17 +391,29 @@ h2 {
   display: flex;
   gap: 8px;
   align-items: center;
+  min-width: 0;
+}
+.hmock li b {
+  white-space: nowrap;
+}
+.hmock li span,
+.hmock li b {
+  min-width: 0;
 }
 .hmock li i {
   margin-left: auto;
   font-style: normal;
+  flex: none;
 }
 .dmock {
   padding: 20px;
   background: var(--bg);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .dmock table {
   width: 100%;
+  min-width: 420px;
   border-collapse: collapse;
   font-size: 14px;
 }
@@ -365,11 +421,13 @@ h2 {
   text-align: left;
   font-size: 12px;
   color: var(--mut);
-  padding-bottom: 8px;
+  padding: 0 14px 12px;
+  white-space: nowrap;
 }
 .dmock td {
-  padding: 10px 0;
+  padding: 16px 14px;
   border-top: 1px solid var(--line);
+  white-space: nowrap;
 }
 .dmock s {
   color: var(--mut);
@@ -390,11 +448,13 @@ h2 {
   text-decoration: none;
   background: var(--alt);
   border-radius: 12px;
-  padding: 20px;
+  padding: 28px;
   box-shadow:
     inset 0 2px 4px rgba(0, 0, 0, 0.1),
     inset 0 0 0 1px rgba(255, 255, 255, 0.55);
   color: var(--ink2);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .plat a:hover {
   background: #e2e1de;
@@ -413,17 +473,20 @@ h2 {
 .blog a {
   text-decoration: none;
   display: block;
+  min-width: 0;
 }
 .blog h3 {
-  font-size: 34px;
+  font-size: clamp(24px, 3.5vw, 34px);
   margin: 6px 0 8px;
+  overflow-wrap: anywhere;
 }
 .posts h3 {
-  font-size: 26px;
+  font-size: clamp(22px, 3vw, 26px);
 }
 .blog p {
   color: var(--ink2);
   max-width: 40ch;
+  overflow-wrap: anywhere;
 }
 .posts {
   list-style: none;
@@ -498,14 +561,15 @@ h2 {
   align-items: center;
   gap: 32px;
   flex-wrap: wrap;
-  padding: 56px;
+  padding: 28px;
 }
 .close h2 {
   margin: 0 0 10px;
-  font-size: 48px;
+  font-size: clamp(30px, 4.5vw, 48px);
 }
 .close p {
   color: var(--ink2);
+  overflow-wrap: anywhere;
 }
 footer.band {
   padding: 96px 0 40px;
@@ -524,6 +588,7 @@ footer.band {
 .fgrid p {
   color: #cfcfcf;
   max-width: 32ch;
+  overflow-wrap: anywhere;
 }
 .fgrid h4 {
   font: 600 12px var(--b);
@@ -551,9 +616,13 @@ footer.band {
   font-size: 14px;
   color: #cfcfcf;
 }
+.fbase > * {
+  min-width: 0;
+}
 .soc {
   display: flex;
   gap: 18px;
+  flex-wrap: wrap;
 }
 .soc a {
   color: var(--invt);
@@ -561,16 +630,61 @@ footer.band {
 .inv :focus-visible {
   outline-color: var(--acc);
 }
-@media (max-width: 900px) {
+/* layout safety */
+.cmd code {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.cmd .btn {
+  flex: none;
+}
+.wrap > *,
+.row > *,
+.hero .wrap > *,
+.cmp > *,
+.blog > *,
+.fgrid > *,
+.close > * {
+  min-width: 0;
+}
+.frame,
+.card,
+.dmock,
+.hmock,
+.pmock,
+.kmock {
+  min-width: 0;
+  max-width: 100%;
+}
+.acts .btn,
+.nav-side .btn {
+  min-height: 40px;
+}
+.acts .btn {
+  white-space: normal;
+}
+.nav-toggle:focus-visible + .menu-btn {
+  outline: 3px solid var(--btn);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1100px) {
   .hero .wrap,
   .row,
-  .cmp,
   .blog {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 40px;
   }
   .row.rev .rt {
     order: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .cmp {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
   .logos {
     grid-template-columns: 1fr 1fr;
@@ -588,24 +702,59 @@ footer.band {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+@media (max-width: 860px) {
+  .menu-btn {
+    display: inline-flex;
+    align-self: flex-start;
+  }
+  .navin {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding-top: 12px;
+  }
+  .nav-toggle:checked ~ .navin {
+    display: flex;
+  }
+  .nav-main,
+  .nav-side {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    margin-left: 0;
+  }
+  .navin a:not(.btn) {
+    padding: 10px 0;
+  }
+  .nav-side .btn {
+    width: 100%;
+  }
+  .grow {
+    display: none;
+  }
+  .btn,
+  .navin .btn,
+  .acts .btn,
+  .cmd .btn {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 700px) {
   .band {
-    padding: 85px 0 64px;
+    padding: 88px 0 64px;
   }
   .hero {
     padding-top: 56px;
   }
-  h1 {
-    font-size: 62px;
-  }
-  h2 {
-    font-size: 40px;
-  }
-  .rt h3 {
-    font-size: 32px;
-  }
   .cmd.big code {
-    font-size: 15px;
+    font-size: 14px;
+  }
+  .cmd.big {
+    padding: 10px 10px 10px 14px;
   }
   .kmock {
     grid-template-columns: 1fr;
@@ -617,13 +766,7 @@ footer.band {
     grid-template-columns: 1fr;
   }
   .close {
-    padding: 28px;
-  }
-  .navin {
-    gap: 18px;
-  }
-  .nums dd {
-    font-size: 36px;
+    padding: 20px;
   }
   .pmock {
     grid-template-columns: 1fr;
@@ -631,25 +774,84 @@ footer.band {
   .feat .bimg {
     height: 260px;
   }
-}
-.cmd code {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-}
-.cmd .btn {
-  flex: none;
-}
-.wrap > *,
-.row > *,
-.hero .wrap > * {
-  min-width: 0;
-}
-@media (max-width: 700px) {
-  .cmd.big {
-    padding: 10px 10px 10px 14px;
+  .hmock {
+    grid-template-columns: 1fr;
   }
-  .cmd.big code {
+  .hmock ul {
+    grid-column: auto;
+  }
+  .hmock li {
+    flex-wrap: wrap;
+  }
+  .hmock li i {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .band {
+    padding: 72px 0 56px;
+  }
+  h2 {
+    margin-bottom: 28px;
+  }
+  .row {
+    margin-top: 40px;
+    gap: 28px;
+  }
+  .cmp .card,
+  .plat a {
+    padding: 20px;
+  }
+  .fgrid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .cmd {
+    flex-wrap: wrap;
+  }
+  .cmd code {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .cmd .btn {
+    width: 100%;
+  }
+  .acts {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .acts .btn {
+    width: 100%;
+  }
+  .nums {
+    gap: 16px 24px;
+  }
+  .frame-bar span {
     font-size: 12px;
+  }
+  .dmock th,
+  .dmock td {
+    padding: 16px 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brandrow {
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-start;
+  }
+  .logos {
+    grid-template-columns: 1fr;
+  }
+  .logos li {
+    border-left: 0;
+  }
+  .logos li + li {
+    border-top: 1px solid var(--line);
+  }
+  .fb {
+    font-size: 36px;
   }
 }

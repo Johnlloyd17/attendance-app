@@ -7,11 +7,11 @@ body {
   gap: 40px;
   justify-content: center;
   align-items: flex-start;
-  padding: 32px 24px;
+  padding: 40px 24px;
 }
 .phone {
-  width: 400px;
-  height: 800px;
+  width: min(400px, 100%);
+  min-height: 800px;
   background: var(--bg);
   border-radius: 36px;
   border: 10px solid #131313;
@@ -25,6 +25,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   padding: 16px 22px 8px;
 }
 .p-top b {
@@ -38,17 +39,23 @@ body {
   display: grid;
   place-items: center;
   font: 600 13px var(--b);
+  flex: none;
 }
 .p-main {
   flex: 1;
   overflow: auto;
   padding: 8px 20px 20px;
 }
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+.tabs-wrap {
   border-top: 1px solid var(--line);
   background: #fff;
+}
+.menu-btn {
+  display: none;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .tabs button {
   border: 0;
@@ -58,32 +65,36 @@ body {
   cursor: pointer;
   color: var(--mut);
   border-top: 3px solid transparent;
+  min-height: 40px;
+  white-space: nowrap;
 }
 .tabs button[aria-current="page"] {
   color: #000;
   border-top-color: #000;
 }
 .proto {
-  width: 320px;
+  width: min(320px, 100%);
   position: sticky;
   top: 32px;
+  padding: 28px;
 }
 .proto h2 {
-  font-size: 28px;
+  font-size: clamp(24px, 4vw, 28px);
   margin-bottom: 6px;
 }
 h1.s {
-  font-size: 38px;
+  font-size: clamp(30px, 6vw, 38px);
   margin: 8px 0 6px;
 }
 .sub {
   color: var(--ink2);
   margin-bottom: 18px;
+  overflow-wrap: anywhere;
 }
 .p-card {
   background: var(--alt);
   border-radius: 12px;
-  padding: 18px;
+  padding: 28px;
   margin-bottom: 14px;
   box-shadow:
     inset 0 2px 4px rgba(0, 0, 0, 0.1),
@@ -95,20 +106,23 @@ h1.s {
 }
 .big {
   width: 100%;
-  height: 56px;
+  min-height: 56px;
   font-size: 17px;
 }
 .stat {
   display: flex;
   gap: 18px;
   margin-top: 10px;
+  flex-wrap: wrap;
 }
 .stat div {
   flex: 1;
+  min-width: 72px;
 }
 .stat b {
   display: block;
-  font: 500 30px var(--d);
+  font: 500 clamp(26px, 4vw, 30px) var(--d);
+  font-variant-numeric: tabular-nums;
 }
 .stat span {
   font-size: 13px;
@@ -208,9 +222,11 @@ h1.s {
   color: var(--warn);
 }
 .time {
-  font: 500 48px var(--d);
+  font: 500 clamp(36px, 7vw, 48px) var(--d);
   letter-spacing: -0.03em;
   margin: 6px 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .list {
   list-style: none;
@@ -221,15 +237,17 @@ h1.s {
 .list li {
   background: #fff;
   border-radius: 10px;
-  padding: 12px 14px;
+  padding: 16px 14px;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 2px 10px;
   font-size: 14px;
+  min-width: 0;
 }
 .list small {
   grid-column: 1/-1;
   color: var(--mut);
+  overflow-wrap: anywhere;
 }
 .list s {
   color: var(--mut);
@@ -249,6 +267,7 @@ h1.s {
   font: 500 14px var(--b);
   border-radius: 6px;
   cursor: pointer;
+  min-height: 40px;
 }
 .seg button[aria-pressed="true"] {
   background: #000;
@@ -267,16 +286,68 @@ h1.s {
   padding: 12px 14px;
   font-size: 14px;
   margin-bottom: 14px;
+  overflow-wrap: anywhere;
 }
+.p-main .pad { padding: 28px; }
+.p-main h1 { line-height: 1.1; overflow-wrap: anywhere; }
+.p-main .mut { color: var(--mut); margin: 0; overflow-wrap: anywhere; }
+.p-main .f { margin: 10px 0; }
+.p-main label { display:block; font-size:.9rem; margin-bottom:4px; }
+.p-main input, .p-main select { width:100%; min-width:0; max-width:100%; padding:10px 12px; border:1px solid #d6d0c8; border-radius:10px; font:inherit; background:#fff; }
+.p-main .err { color:#a33; min-height:1.2em; margin:8px 0; font-size:.9rem; overflow-wrap:anywhere; }
+.p-main .btn { margin-top:4px; min-height:40px; height:auto; white-space:normal; }
+#reader video { width:100% !important; border-radius:12px; }
+
+/* layout safety */
+.phone,
+.p-main,
+.p-main > *,
+.proto,
+.list li > * {
+  min-width: 0;
+}
+.p-main .card,
+.p-card,
+.list li {
+  overflow-wrap: anywhere;
+}
+.p-main table {
+  width: 100%;
+  min-width: 320px;
+  border-collapse: collapse;
+}
+.p-main th,
+.p-main td {
+  padding: 16px 14px;
+  white-space: nowrap;
+}
+.p-main .card.pad[style*="overflow:hidden"] {
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.tabs-wrap .nav-toggle:focus-visible + .menu-btn {
+  outline: 3px solid var(--btn);
+  outline-offset: 3px;
+}
+.proto .btn { min-height: 40px; height: auto; white-space: normal; }
+.proto input,
+.proto select {
+  max-width: 100%;
+  min-width: 0;
+}
+
 @media (max-width: 860px) {
   .stage {
     flex-direction: column;
     align-items: center;
     padding: 0;
+    gap: 0;
   }
   .phone {
     width: 100%;
-    height: 100vh;
+    min-height: 100vh;
+    height: auto;
     border-radius: 0;
     border: 0;
   }
@@ -285,13 +356,52 @@ h1.s {
     width: calc(100% - 32px);
     margin: 24px 16px;
   }
+  .menu-btn {
+    display: inline-flex;
+    margin: 10px 14px;
+  }
+  .tabs {
+    display: none;
+    grid-template-columns: 1fr;
+  }
+  .nav-toggle:checked ~ .tabs {
+    display: grid;
+  }
+  .tabs button {
+    min-height: 44px;
+    text-align: left;
+    padding: 12px 16px;
+    border-top: 0;
+    border-left: 3px solid transparent;
+  }
+  .tabs button[aria-current="page"] {
+    border-top-color: transparent;
+    border-left-color: #000;
+    background: var(--alt);
+  }
+  .btn,
+  .p-main .btn,
+  .proto .btn,
+  .seg button {
+    min-height: 44px;
+    height: auto;
+  }
 }
-.p-main .pad { padding: 16px; }
-.p-main h1 { line-height: 1.1; }
-.p-main .mut { color: var(--muted); margin: 0; }
-.p-main .f { margin: 10px 0; }
-.p-main label { display:block; font-size:.9rem; margin-bottom:4px; }
-.p-main input, .p-main select { width:100%; padding:10px 12px; border:1px solid #d6d0c8; border-radius:10px; font:inherit; background:#fff; }
-.p-main .err { color:#a33; min-height:1.2em; margin:8px 0; font-size:.9rem; }
-.p-main .btn { margin-top:4px; }
-#reader video { width:100% !important; border-radius:12px; }
+@media (max-width: 600px) {
+  .p-main { padding: 8px 14px 16px; }
+  .p-main .pad,
+  .p-card,
+  .proto {
+    padding: 20px;
+  }
+  .p-main th,
+  .p-main td {
+    padding: 16px 14px;
+  }
+  .p-main input,
+  .p-main select,
+  .proto input,
+  .proto select {
+    font-size: 16px;
+  }
+}

@@ -21,9 +21,19 @@
   <header>
     <div class="wrap brandrow"><a class="brand" href="index.html">Oras</a><span class="tag">Plan and roadmap</span></div>
     <nav class="nav" aria-label="Main">
-      <div class="wrap navin"><a href="index.html">Landing page</a><a href="#roadmap">Roadmap</a><a
-          href="#open">Open questions</a><span class="grow"></span><a class="btn s sm" href="kiosk/index.html">Kiosk</a><a
-          class="btn p sm" href="hr/index.html">HR dashboard</a></div>
+      <div class="wrap navrow">
+        <input class="nav-toggle sr" type="checkbox" id="nav-toggle">
+        <label class="btn s sm menu-btn" for="nav-toggle">Menu</label>
+        <div class="navin" id="nav-links">
+          <div class="nav-main">
+            <a href="index.html">Landing page</a><a href="#roadmap">Roadmap</a><a href="#open">Open questions</a>
+          </div>
+          <span class="grow"></span>
+          <div class="nav-side">
+            <a class="btn s sm" href="kiosk/index.html">Kiosk</a><a class="btn p sm" href="hr/hr.html">HR dashboard</a>
+          </div>
+        </div>
+      </div>
     </nav>
   </header>
 
@@ -300,7 +310,7 @@
               <button type="button" data-c="flags" aria-pressed="false">Flags</button>
             </div>
           </div>
-          <p class="mini" id="rcount" aria-live="polite">12 rules</p>
+          <p class="mini" id="rcount" aria-live="polite">13 rules</p>
           <div class="rgrid" id="rgrid">
             <article class="rule" data-c="qr">
               <h3>QR rotation</h3>
@@ -312,6 +322,12 @@
               <p class="r">A signed token: kiosk ID, time, random value.</p>
               <p class="nt">Server checks the signature and age. One scan per token per person. The prototype draws a
                 sample pattern only.</p>
+            </article>
+            <article class="rule" data-c="qr">
+              <h3>Kiosk setup</h3>
+              <p class="r">Each kiosk device is paired once with a one-use code from HR.</p>
+              <p class="nt">HR makes a 6-digit code in Settings, Kiosk. It works once and expires in 10 minutes. The device
+                picks its kiosk ID, types the code, and keeps a private key. Changing the kiosk later needs a new code.</p>
             </article>
             <article class="rule" data-c="loc">
               <h3>Office area</h3>
@@ -465,7 +481,7 @@
                   <li>DTR and Excel: struck-through old times, Blackout and "Entered by HR" marks</li>
                   <li>Blackout, manual entry and Settings</li>
                 </ul>
-                <a class="btn s sm" href="hr/index.html">Open the dashboard</a>
+                <a class="btn s sm" href="hr/hr.html">Open the dashboard</a>
               </div>
             </article>
             <article class="frame">
@@ -719,7 +735,7 @@
             <h2>Ready to try it?</h2>
             <p>Open the dashboard, try the kiosk, or go back to the landing page.</p>
           </div>
-          <div class="acts"><a class="btn p" href="hr/index.html">Open the HR dashboard</a><a class="btn s"
+          <div class="acts"><a class="btn p" href="hr/hr.html">Open the HR dashboard</a><a class="btn s"
               href="kiosk/index.html">Try the kiosk</a><a class="btn s" href="#top">Back to top</a></div>
         </div>
       </div>
@@ -734,7 +750,7 @@
         </div>
         <div>
           <h4>Product</h4><a href="kiosk/index.html">Kiosk</a><a href="phone/index.html">Employee phone</a><a
-            href="hr/index.html">HR dashboard</a>
+            href="hr/hr.html">HR dashboard</a>
         </div>
         <div>
           <h4>Learn</h4><a href="index.html#compare">Compare</a><a href="index.html#features">Features</a><a

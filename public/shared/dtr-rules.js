@@ -4,11 +4,15 @@ function baseLog(id, date) {
     w = d.getDay();
   if (w === 0 || w === 6) return { off: true };
   const r = rng(id + date),
-    h = HOL[date];
+    hol = (typeof demoHolidays === "function") ? demoHolidays() : HOL;
+  const h = hol[date];
   if (h) {
     return id === "E002" || id === "E005"
       ? { date, in: 478, out: 1030, holiday: h }
       : { date, holiday: h };
+  }
+  if (typeof Demo !== "undefined" && Demo.cleared && Demo.cleared()) {
+    return { off: true };
   }
   const x = r();
   if (x < 0.04) return { date, absent: true };

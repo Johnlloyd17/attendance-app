@@ -18,10 +18,22 @@
 
 <body class="dark">
   <header class="k-top">
-    <div class="k-brand"><b>Oras</b><span>Main Office ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Kiosk 1</span></div>
-    <div class="k-right"><span id="pending" class="chip warn" hidden></span><span id="net"
+    <div class="k-brand"><b>Oras</b><span id="kiosk-name">Kiosk</span></div>
+    <div class="k-right"><button class="back linkbtn" id="change-k" type="button" hidden>Change kiosk</button><span id="pending" class="chip warn" hidden></span><span id="net"
         class="chip ok">Online</span><a class="back" href="../index.html">Exit prototype</a></div>
   </header>
+  <section class="k-setup" id="setup" hidden aria-labelledby="su-h">
+    <form class="su-card" id="su-form" novalidate>
+      <p class="su-eye">One-time setup</p>
+      <h1 id="su-h">Set up this kiosk</h1>
+      <p class="su-sub">Type the Kiosk ID for this device, then the pairing code from HR (Settings, Kiosk).</p>
+      <div class="f"><label for="su-kiosk">Kiosk ID</label><input id="su-kiosk" placeholder="K1" autocomplete="off" autocapitalize="characters"></div>
+      <div class="f"><label for="su-code">Pairing code</label><input id="su-code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 digits"></div>
+      <div class="err" id="su-err" role="alert"></div>
+      <div class="row2"><button class="btn s" type="button" id="su-cancel" hidden>Cancel</button><button class="btn p" type="submit" id="su-go">Pair this kiosk</button></div>
+      <p class="su-hint" id="su-hint"></p>
+    </form>
+  </section>
   <main class="k-main">
     <section class="k-left">
       <div class="clock" id="clock">--:--</div>

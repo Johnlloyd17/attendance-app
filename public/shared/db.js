@@ -19,6 +19,16 @@ const DB = {
     if (!res.error) await this.audit("add_schedule", row);
     return res;
   },
+  async updateSchedule(id, fields) {
+    const res = await SB.from("schedule").update(fields).eq("id", id).select().single();
+    if (!res.error) await this.audit("update_schedule", { id, fields });
+    return res;
+  },
+  async deleteSchedule(id) {
+    const res = await SB.from("schedule").delete().eq("id", id);
+    if (!res.error) await this.audit("delete_schedule", { id });
+    return res;
+  },
 
   async listEmployees() {
     return await SB.from("employee").select("*, schedule:schedule_id(id,name,start_time,end_time)").order("id");
@@ -33,18 +43,70 @@ const DB = {
     if (!res.error) await this.audit("add_employee", { id: toSave.id, name: toSave.name, department: toSave.department });
     return res;
   },
+  async updateEmployee(id, fields) {
+    const toSave = { ...fields };
+    if (toSave.pin) {
+      toSave.pin_hash = await this.hashPin(toSave.pin);
+      delete toSave.pin;
+    } else {
+      delete toSave.pin;
+    }
+    const res = await SB.from("employee").update(toSave).eq("id", id).select().single();
+    if (!res.error) await this.audit("update_employee", { id, fields: { ...toSave, pin_hash: toSave.pin_hash ? "[set]" : undefined } });
+    return res;
+  },
+  async deleteEmployee(id) {
+    const res = await SB.from("employee").delete().eq("id", id);
+    if (!res.error) await this.audit("delete_employee", { id });
+    return res;
+  },
 
   async listHolidays() {
     return await SB.from("holiday").select("*").order("day");
   },
+  async addHoliday(row) {
+    const res = await SB.from("holiday").insert(row).select().single();
+    if (!res.error) await this.audit("add_holiday", row);
+    return res;
+  },
+  async updateHoliday(day, fields) {
+    const res = await SB.from("holiday").update(fields).eq("day", day).select().single();
+    if (!res.error) await this.audit("update_holiday", { day, fields });
+    return res;
+  },
+  async deleteHoliday(day) {
+    const res = await SB.from("holiday").delete().eq("day", day);
+    if (!res.error) await this.audit("delete_holiday", { day });
+    return res;
+  },
 
   async listKiosks() {
-    return await SB.from("kiosk").select("id,name,latitude,longitude,radius_m,active,created_at").order("id");
+    return await SB.from("kiosk").select("id,name,latitude,longitude,radius_m,active,secret,created_at").order("id");
   },
   async addKiosk(row) {
     const res = await SB.from("kiosk").insert(row).select("id,name,latitude,longitude,radius_m,active,created_at").single();
     if (!res.error) await this.audit("add_kiosk", { id: row.id, name: row.name });
     return res;
+  },
+  async updateKiosk(id, fields) {
+    const res = await SB.from("kiosk").update(fields).eq("id", id).select("id,name,latitude,longitude,radius_m,active,created_at").single();
+    if (!res.error) await this.audit("update_kiosk", { id, fields });
+    return res;
+  },
+  async deleteKiosk(id) {
+    const res = await SB.from("kiosk").delete().eq("id", id);
+    if (!res.error) await this.audit("delete_kiosk", { id });
+    return res;
+  },
+
+  // Pairing code for a kiosk device. Only a hash is saved; the kiosk-pair function checks it.
+  async createKioskPairing(kiosk_id, code, minutes = 10) {
+    const s = await this.session();
+    const code_hash = await this.hashPin(kiosk_id + ":" + code);
+    const expires_at = new Date(Date.now() + minutes * 60000).toISOString();
+    const res = await SB.from("kiosk_pairing").insert({ kiosk_id, code_hash, expires_at, created_by: s?.user?.email || "HR" });
+    if (!res.error) await this.audit("kiosk_pairing_code", { kiosk_id });
+    return { ...res, expires_at };
   },
 
   async hashPin(pin) {

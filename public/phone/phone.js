@@ -1,5 +1,32 @@
 const $ = (s) => document.querySelector(s);
 const app = $("#app");
+const IDLE_LOGOUT_MS = 20 * 60 * 1000;
+let idleTimer = null;
+let idleBound = false;
+function clearIdleLogout() { if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; } }
+function armIdleLogout() {
+  if (!S.user) { clearIdleLogout(); return; }
+  clearIdleLogout();
+  idleTimer = setTimeout(() => { doIdleLogout(); }, IDLE_LOGOUT_MS);
+}
+async function doIdleLogout() {
+  clearIdleLogout();
+  if (!S.user) return;
+  setUser(null);
+  setDevice(null);
+  S.pendingScan = null;
+  S.lastScan = null;
+  setTab("home");
+  toast("Signed out after 20 minutes of no activity.");
+}
+function syncIdleLogout() {
+  if (!S.user) { clearIdleLogout(); return; }
+  if (!idleBound) {
+    ["click","keydown","mousemove","scroll","touchstart"].forEach((ev) => document.addEventListener(ev, armIdleLogout, { passive: true }));
+    idleBound = true;
+  }
+  armIdleLogout();
+}
 const S = {
   user: Store.get("oras_phone_user", null), // {id,name,department}
   device: Store.get("oras_phone_device", null), // {id,status,token,label}
@@ -13,11 +40,12 @@ const pickPose = () => POSES[Math.floor(Math.random() * POSES.length)];
 
 function setTab(t) {
   S.tab = t;
+  Store.set("oras_phone_tab", t);
   document.querySelectorAll("#tabs button").forEach((b) => b.dataset.t === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   render();
 }
 function initials(name) { return (name || "--").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase(); }
-function setUser(u) { S.user = u; u ? Store.set("oras_phone_user", u) : localStorage.removeItem("oras_phone_user"); $("#av").textContent = u ? initials(u.name) : "--"; }
+function setUser(u) { S.user = u; u ? Store.set("oras_phone_user", u) : localStorage.removeItem("oras_phone_user"); $("#av").textContent = u ? initials(u.name) : "--"; syncIdleLogout(); }
 function setDevice(d) { S.device = d; d ? Store.set("oras_phone_device", d) : localStorage.removeItem("oras_phone_device"); }
 
 function locOverride() { return $("#c-loc") ? $("#c-loc").value : "real"; }
@@ -106,7 +134,7 @@ function renderHome() {
   if ($("#reg-dev")) $("#reg-dev").onclick = registerDevice;
   if ($("#check-dev")) $("#check-dev").onclick = async () => { await refreshDevice(); render(); toast("Status updated."); };
   $("#go-scan").onclick = () => setTab("scan");
-  $("#logout-phone").onclick = () => { QRScan.stop(); setUser(null); setDevice(null); render(); };
+  $("#logout-phone").onclick = () => { clearIdleLogout(); QRScan.stop(); setUser(null); setDevice(null); S.pendingScan = null; S.lastScan = null; render(); };
 }
 
 async function registerDevice() {
@@ -359,6 +387,11 @@ $("#tabs").onclick = (e) => {
 
 (async function init() {
   if (S.user) $("#av").textContent = initials(S.user.name);
+  const savedTab = Store.get("oras_phone_tab", "home");
+  if (S.user && ["home", "scan", "dtr", "req"].includes(savedTab)) {
+    S.tab = savedTab;
+    document.querySelectorAll("#tabs button").forEach((b) => b.dataset.t === savedTab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  }
   if (S.user && DB.ready()) await refreshDevice();
   render();
 })();

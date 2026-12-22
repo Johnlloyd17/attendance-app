@@ -101,7 +101,7 @@ Notes:
 python -m http.server 8000
 ```
 2. Open:
-- HR: `http://localhost:8000/public/hr/index.html`
+- HR: `http://localhost:8000/public/hr/hr.html`
 - Kiosk: `http://localhost:8000/public/kiosk/index.html?kiosk=K1`
 - Phone: `http://localhost:8000/public/phone/index.html`
 
@@ -226,3 +226,14 @@ Note: the pilot is real-world work (office, kiosk, employees). This repo gives t
 5. In HR > Approvals, approve the Field work request.
 6. Scan again from outside: it is accepted, with a field_work flag and saved location.
 7. Check: without an approved request for that day, the scan is still refused.
+
+## Kiosk CRUD setup
+
+1. Run `supabase/migrations/20261222000001_kiosk_crud_delete.sql` (adds the HR delete policy for kiosk).
+2. In HR > Settings > Kiosk:
+   - Add a kiosk.
+   - Search by ID or name; filter Active/Inactive.
+   - Edit a kiosk and save.
+   - Deactivate/Activate it (inactive kiosk cannot get a QR).
+   - Delete it (confirm dialog).
+   - Pairing code still works per row.

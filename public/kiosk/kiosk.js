@@ -12,7 +12,21 @@ const POSES = [
 ];
 const pose = () => POSES[Math.floor(Math.random() * POSES.length)];
 
-const KIOSK_ID = new URLSearchParams(location.search).get("kiosk") || "K1";
+// ---- which kiosk is this device? Set once with a pairing code from HR ----
+const CFG_KEY = "oras_kiosk_cfg";
+const SAMPLE_KIOSKS = [{ id: "K1", name: "Main Office Kiosk" }, { id: "K2", name: "Annex Kiosk" }];
+const SAMPLE_CODE = "123456";
+const kioskSamples = () => (typeof Demo !== "undefined" && Demo.cleared && Demo.cleared()) ? [] : SAMPLE_KIOSKS;
+function loadCfg() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CFG_KEY));
+    return c && c.id && c.secret ? c : null;
+  } catch (e) { return null; }
+}
+let kcfg = loadCfg();
+let KIOSK_ID = kcfg ? kcfg.id : "";
+let KIOSK_SECRET = kcfg ? kcfg.secret : "";
+const kioskLabel = (extra = "") => (kcfg ? kcfg.name + " (" + kcfg.id + ")" : "Kiosk") + extra;
 let currentToken = "";
 let oldToken = "";
 let lastIssuedAt = 0;
@@ -24,12 +38,13 @@ function showToken(text) {
 }
 
 async function rotate() {
+  if (!kcfg) return;
   if (currentToken) oldToken = currentToken;
   t0 = Date.now();
   counter++;
   if (DB.ready()) {
     try {
-      const { data, error } = await SB.functions.invoke("qr-token", { body: { kiosk_id: KIOSK_ID } });
+      const { data, error } = await SB.functions.invoke("qr-token", { body: { kiosk_id: KIOSK_ID, kiosk_secret: KIOSK_SECRET } });
       if (error) throw error;
       if (data && data.token) {
         currentToken = data.token;
@@ -44,7 +59,7 @@ async function rotate() {
       // fallback to sample token so prototype still shows
       currentToken = "sample." + Date.now() + "." + counter + ".nosig";
       showToken(currentToken);
-      $("#kiosk-name").textContent = "Kiosk " + KIOSK_ID + " (sample QR)";
+      $("#kiosk-name").textContent = kioskLabel(" - sample QR");
       const msg = String(e?.message || e || "");
       if (msg && !msg.includes("Failed to send")) console.warn("QR token:", msg);
       return;
@@ -52,7 +67,7 @@ async function rotate() {
   }
   currentToken = "sample." + Date.now() + "." + counter + ".nosig";
   showToken(currentToken);
-  $("#kiosk-name").textContent = "Kiosk " + KIOSK_ID + " (sample QR)";
+  $("#kiosk-name").textContent = kioskLabel(" - sample QR");
 }
 
 function tick() {
@@ -134,7 +149,13 @@ function record(id, outcome, via, extra = {}) {
   Scans.add(s); feed(); return s;
 }
 // ---- simulate a phone scan ----
-EMP.forEach((e) => $("#p-emp").insertAdjacentHTML("beforeend", `<option value="${e.id}">${e.name}</option>`));
+function fillPrototypeEmployees() {
+  const sel = $("#p-emp");
+  if (!sel) return;
+  const list = (typeof demoEmployees === "function") ? demoEmployees() : EMP;
+  sel.innerHTML = list.length ? list.map((e) => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("") : '<option value="">No employees</option>';
+}
+fillPrototypeEmployees();
 $("#p-scan").onclick = () => {
   const id = $("#p-emp").value, e = emp(id), o = $("#p-out").value;
   if (!online) return showResult("warn", "Offline. Please use your PIN", "QR scans cannot be checked without internet.");
@@ -237,7 +258,7 @@ async function pinCheck() {
     const time = new Date().toISOString();
     if (connected()) {
       if (online) {
-        const { data, error } = await invokePinScan({ kiosk_id: KIOSK_ID, employee_id: id, pin: pst.pin, client_ref: newRef(), scanned_at: time, clock_offset_ms: clockOffset(), pose: pst.pose });
+        const { data, error } = await invokePinScan({ kiosk_id: KIOSK_ID, kiosk_secret: KIOSK_SECRET, employee_id: id, pin: pst.pin, client_ref: newRef(), scanned_at: time, clock_offset_ms: clockOffset(), pose: pst.pose });
         if (!error && data && data.ok) {
           record(id, data.result || "in", "PIN");
           $("#pbody").innerHTML = `<h3 id="pt">${data.result === "out" ? "Time out" : "Time in"} recorded</h3><p>${fmtS(new Date(time))}. Thank you, ${esc(name)}!</p><div class="row2"><button class="btn p" id="pdone">Done</button></div>`;
@@ -283,13 +304,13 @@ async function cacheEmployeesFromServer() {
 }
 let syncing = false;
 async function syncQueue() {
-  if (!online || !connected() || syncing) return;
+  if (!kcfg || !online || !connected() || syncing) return;
   syncing = true;
   try {
     const all = await OfflineQueue.all();
     let done = 0;
     for (const q of all) {
-      const { data, error } = await invokePinScan({ kiosk_id: q.kiosk_id || KIOSK_ID, employee_id: q.employee_id, pin_hash: q.pin_hash, client_ref: q.id, scanned_at: q.time, clock_offset_ms: q.clock_offset_ms || 0, pose: q.pose });
+      const { data, error } = await invokePinScan({ kiosk_id: q.kiosk_id || KIOSK_ID, kiosk_secret: KIOSK_SECRET, employee_id: q.employee_id, pin_hash: q.pin_hash, client_ref: q.id, scanned_at: q.time, clock_offset_ms: q.clock_offset_ms || 0, pose: q.pose });
       if (error) break;
       if (data && (data.ok || data.reason === "wrong_pin" || data.reason === "unknown_employee")) {
         await OfflineQueue.remove(q.id);
@@ -311,7 +332,7 @@ window.addEventListener("online", () => { online = true; t0 = Date.now(); rotate
   if (connected()) {
     OfflineQueue.persist();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-    await cacheEmployeesFromServer();
+    if (kcfg) await cacheEmployeesFromServer();
     syncQueue();
     setInterval(syncQueue, 30000);
     setInterval(async () => { await updatePending(); netUi(); }, 5000);
@@ -320,7 +341,96 @@ window.addEventListener("online", () => { online = true; t0 = Date.now(); rotate
   netUi();
 })();
 
-rotate();
-feed();
-tick();
-setInterval(tick, 100);
+// ---- first-time setup and "Change kiosk" ----
+const PAIR_ERR = {
+  wrong_code: "That code is not right. Check it with HR.",
+  invalid_or_expired: "No valid code for this kiosk. Ask HR to make a new one.",
+  locked: "Too many wrong tries. Ask HR to make a new code.",
+  unknown_kiosk: "HR has not added this kiosk yet.",
+};
+const canReach = () => online && navigator.onLine !== false;
+async function pairApi(body) {
+  try { return await SB.functions.invoke("kiosk-pair", { body }); }
+  catch (e) { return { data: null, error: e }; }
+}
+function loadKioskChoices() {
+  const hint = $("#su-hint"), go = $("#su-go");
+  hint.textContent = "";
+  go.disabled = false;
+  if (!connected()) {
+    hint.textContent = kioskSamples().length
+      ? "Sample mode. Enter K1 or K2 and use the sample code 123456."
+      : "Sample data cleared. Connect to Supabase to set up a real kiosk.";
+  } else if (!canReach()) {
+    hint.textContent = "No internet. Connect this device once to set it up.";
+  } else {
+    hint.textContent = "Enter the Kiosk ID from HR (Settings, Kiosk) and the 6-digit pairing code.";
+  }
+}
+function openSetup(canCancel) {
+  document.body.classList.add("setup-open");
+  $("#setup").hidden = false;
+  $("#su-cancel").hidden = !canCancel;
+  $("#su-code").value = "";
+  $("#su-err").textContent = "";
+  loadKioskChoices();
+  $("#su-code").focus();
+}
+function closeSetup() {
+  document.body.classList.remove("setup-open");
+  $("#setup").hidden = true;
+}
+let started = false;
+function enterKiosk() {
+  closeSetup();
+  $("#change-k").hidden = false;
+  $("#kiosk-name").textContent = kioskLabel();
+  t0 = Date.now();
+  currentToken = ""; oldToken = "";
+  rotate();
+  feed();
+  if (!started) { started = true; tick(); setInterval(tick, 100); }
+}
+$("#su-code").oninput = (e) => { e.target.value = e.target.value.replace(/\D/g, ""); };
+$("#su-cancel").onclick = closeSetup;
+$("#change-k").onclick = async () => {
+  await updatePending();
+  if (pendingCount) return toast(`${pendingCount} entr${pendingCount > 1 ? "ies are" : "y is"} still waiting to sync. Wait until they sync, then change the kiosk.`);
+  openSetup(true);
+};
+$("#su-kiosk").oninput = (e) => { e.target.value = e.target.value.toUpperCase().replace(/\s+/g, ""); };
+$("#su-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const err = $("#su-err"), go = $("#su-go");
+  err.textContent = "";
+  const id = $("#su-kiosk").value.trim().toUpperCase(), code = $("#su-code").value.trim();
+  if (!id) { err.textContent = "Enter the Kiosk ID from HR."; return; }
+  if (!/^\d{6}$/.test(code)) { err.textContent = "Enter the 6-digit code from HR."; return; }
+  go.disabled = true;
+  try {
+    let kiosk, secret;
+    if (connected()) {
+      if (!canReach()) { err.textContent = "No internet. Connect this device and try again."; return; }
+      const { data, error } = await pairApi({ action: "pair", kiosk_id: id, code });
+      if (error || !data) { err.textContent = "Could not reach Supabase. Try again."; return; }
+      if (!data.ok) { err.textContent = PAIR_ERR[data.reason] || "Pairing failed. Ask HR for a new code."; return; }
+      kiosk = data.kiosk; secret = data.secret;
+    } else {
+      if (!kioskSamples().length) { err.textContent = "Sample data cleared. Connect to Supabase to set up a kiosk."; return; }
+      if (code !== SAMPLE_CODE) { err.textContent = "That code is not right. The sample code is 123456."; return; }
+      kiosk = kioskSamples().find((k) => k.id === id);
+      if (!kiosk) { err.textContent = "Unknown kiosk. Use K1 or K2 in sample mode."; return; }
+      secret = "sample";
+    }
+    try { localStorage.setItem(CFG_KEY, JSON.stringify({ id: kiosk.id, name: kiosk.name, secret })); }
+    catch (x) { err.textContent = "Could not save on this device. Do not use a private window."; return; }
+    const first = !kcfg;
+    kcfg = { id: kiosk.id, name: kiosk.name, secret };
+    KIOSK_ID = kcfg.id; KIOSK_SECRET = secret;
+    try { localStorage.removeItem(OFFSET_KEY); } catch (x) {}
+    enterKiosk();
+    toast("Kiosk paired: " + kioskLabel());
+    if (connected()) { cacheEmployeesFromServer(); if (first) OfflineQueue.persist(); }
+  } finally { go.disabled = !$("#su-kiosk").value; }
+};
+if (kcfg) enterKiosk(); else openSetup(false);

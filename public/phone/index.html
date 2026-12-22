@@ -17,8 +17,12 @@
     <div class="phone">
       <header class="p-top"><b>Oras</b><span class="av" id="av" aria-hidden="true">--</span></header>
       <main id="app" class="p-main"></main>
-      <nav class="tabs" id="tabs" aria-label="App"><button data-t="home" aria-current="page">Home</button><button
-          data-t="scan">Scan</button><button data-t="dtr">My DTR</button><button data-t="req">Requests</button></nav>
+      <div class="tabs-wrap">
+        <input class="nav-toggle sr" type="checkbox" id="nav-toggle">
+        <label class="btn s sm menu-btn" for="nav-toggle">Menu</label>
+        <nav class="tabs" id="tabs" aria-label="App"><button data-t="home" aria-current="page">Home</button><button
+            data-t="scan">Scan</button><button data-t="dtr">My DTR</button><button data-t="req">Requests</button></nav>
+      </div>
     </div>
     <aside class="proto card">
       <h2>Prototype controls</h2>
@@ -32,7 +36,7 @@
           <option value="good">Good</option>
           <option value="weak">Weak</option>
         </select></div>
-      <a class="btn s" href="../kiosk/index.html">Open the kiosk</a> <a class="btn s" href="../hr/index.html">Open HR dashboard</a>
+      <a class="btn s" href="../kiosk/index.html">Open the kiosk</a> <a class="btn s" href="../hr/hr.html">Open HR dashboard</a>
       <p class="mut" style="margin-top:14px">Real scan needs Supabase config, deployed verify-scan function, and an approved device.</p>
     </aside>
   </div>

@@ -21,6 +21,10 @@
         </div>
         <nav class="nav" aria-label="Sections">
             <div class="wrap navin" id="menu">
+                <button class="menu-top" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
+                    <span id="menu-cur">Today</span>
+                    <span><span class="badge" id="menu-badge" hidden>0</span> <span class="btn s sm">Menu</span></span>
+                </button>
                 <div class="nav-main">
                     <button data-v="today" aria-current="page">Today</button>
                     <button data-v="appr">Approvals <span class="badge" id="badge">0</span></button>
@@ -235,7 +239,8 @@
                         </div>
                         <div class="two db-only" hidden>
                             <form class="card fm" id="sched-form" novalidate>
-                                <h2>Add schedule</h2>
+                                <h2 id="sch-title">Add schedule</h2>
+                                <input type="hidden" id="sch-edit-id">
                                 <div class="f"><label for="sch-id">Schedule ID</label><input id="sch-id" placeholder="SCH-1" required></div>
                                 <div class="f"><label for="sch-name">Name</label><input id="sch-name" placeholder="Regular 8-5" required></div>
                                 <div class="g2">
@@ -247,11 +252,12 @@
                                     <div class="f"><label for="sch-grace">Grace (min)</label><input id="sch-grace" type="number" min="0" value="0"></div>
                                 </div>
                                 <div class="err" id="sch-err" role="alert"></div>
-                                <button class="btn p" type="submit">Add schedule</button>
+                                <button class="btn p" type="submit" id="sch-submit">Add schedule</button>
+                                <button class="btn s" type="button" id="sch-cancel" hidden>Cancel edit</button>
                             </form>
                             <div>
                                 <h2>Saved schedules</h2>
-                                <div class="scroll"><table><thead><tr><th>ID</th><th>Name</th><th>Start</th><th>End</th><th class="n">Break</th><th class="n">Grace</th></tr></thead><tbody id="sched-rows"></tbody></table></div>
+                                <div class="scroll"><table><thead><tr><th>ID</th><th>Name</th><th>Start</th><th>End</th><th class="n">Break</th><th class="n">Grace</th><th>Actions</th></tr></thead><tbody id="sched-rows"></tbody></table></div>
                             </div>
                         </div>
                     </section>
@@ -264,18 +270,20 @@
                         </div>
                         <div class="two db-only" hidden>
                             <form class="card fm" id="emp-form" novalidate>
-                                <h2>Add employee</h2>
+                                <h2 id="emp-title">Add employee</h2>
+                                <input type="hidden" id="emp-edit-id">
                                 <div class="f"><label for="emp-id">Employee ID</label><input id="emp-id" placeholder="E001" required></div>
                                 <div class="f"><label for="emp-name">Name</label><input id="emp-name" required></div>
                                 <div class="f"><label for="emp-dept">Department</label><input id="emp-dept" required></div>
                                 <div class="f"><label for="emp-sched">Schedule</label><select id="emp-sched"></select></div>
                                 <div class="f"><label for="emp-pin">PIN (4 digits)</label><input id="emp-pin" type="password" inputmode="numeric" maxlength="8" placeholder="1234"></div>
                                 <div class="err" id="emp-err" role="alert"></div>
-                                <button class="btn p" type="submit">Add employee</button>
+                                <button class="btn p" type="submit" id="emp-submit">Add employee</button>
+                                <button class="btn s" type="button" id="emp-cancel" hidden>Cancel edit</button>
                             </form>
                             <div>
                                 <h2>Saved employees</h2>
-                                <div class="scroll"><table><thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Schedule</th></tr></thead><tbody id="emp-rows"></tbody></table></div>
+                                <div class="scroll"><table><thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Schedule</th><th>Actions</th></tr></thead><tbody id="emp-rows"></tbody></table></div>
                             </div>
                         </div>
                     </section>
@@ -288,8 +296,9 @@
                         </div>
                         <div class="two db-only" hidden>
                             <form class="card fm" id="kiosk-form" novalidate>
-                                <h2>Add kiosk</h2>
-                                <div class="f"><label for="k-id">Kiosk ID</label><input id="k-id" placeholder="K1" required></div>
+                                <h2 id="k-title">Add kiosk</h2>
+                                <input type="hidden" id="k-edit-id">
+                                <div class="f"><label for="k-id">Kiosk ID</label><input id="k-id" placeholder="K1" maxlength="20" required><small class="muted">Short ID, example K1. Must be unique.</small></div>
                                 <div class="f"><label for="k-name">Name</label><input id="k-name" placeholder="Main Office Kiosk" required></div>
                                 <div class="g2">
                                     <div class="f"><label for="k-lat">Latitude</label><input id="k-lat" type="number" step="any" required></div>
@@ -297,11 +306,18 @@
                                 </div>
                                 <div class="f"><label for="k-radius">Radius (meters)</label><input id="k-radius" type="number" min="10" value="100"></div>
                                 <div class="err" id="k-err" role="alert"></div>
-                                <button class="btn p" type="submit">Add kiosk</button>
+                                <button class="btn p" type="submit" id="k-submit">Add kiosk</button>
+                                <button class="btn s" type="button" id="k-cancel" hidden>Cancel edit</button>
                             </form>
                             <div>
-                                <h2>Saved kiosks</h2>
-                                <div class="scroll"><table><thead><tr><th>ID</th><th>Name</th><th>Lat</th><th>Lng</th><th class="n">Radius m</th></tr></thead><tbody id="kiosk-rows"></tbody></table></div>
+                                <div class="tb">
+                                    <h2>Saved kiosks</h2>
+                                </div>
+                                <div class="g2" style="margin-bottom:10px">
+                                    <div class="f"><label for="k-search">Search</label><input id="k-search" placeholder="ID or name"></div>
+                                    <div class="f"><label for="k-filter">Status</label><select id="k-filter"><option value="all">All</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+                                </div>
+                                <div class="scroll"><table><thead><tr><th>ID</th><th>Name</th><th>Location</th><th class="n">Radius m</th><th>Pairing</th><th>Status</th><th>Actions</th></tr></thead><tbody id="kiosk-rows"></tbody></table></div>
                                 <p class="muted" id="kiosk-note"></p>
                             </div>
                         </div>
@@ -313,8 +329,21 @@
                             <h2 class="section-title">Holidays</h2>
                             <p class="muted">Holidays saved in Supabase.</p>
                         </div>
-                        <div class="db-only" hidden>
-                            <div class="scroll"><table><thead><tr><th>Date</th><th>Name</th><th>Type</th></tr></thead><tbody id="hol-rows"></tbody></table></div>
+                        <div class="two db-only" hidden>
+                            <form class="card fm" id="hol-form" novalidate>
+                                <h2 id="hol-title">Add holiday</h2>
+                                <input type="hidden" id="hol-edit-day">
+                                <div class="f"><label for="hol-day">Date</label><input id="hol-day" type="date" required></div>
+                                <div class="f"><label for="hol-name">Name</label><input id="hol-name" placeholder="Holiday name" required></div>
+                                <div class="f"><label for="hol-type">Type</label><select id="hol-type"><option value="Regular">Regular</option><option value="Special">Special</option></select></div>
+                                <div class="err" id="hol-err" role="alert"></div>
+                                <button class="btn p" type="submit" id="hol-submit">Add holiday</button>
+                                <button class="btn s" type="button" id="hol-cancel" hidden>Cancel edit</button>
+                            </form>
+                            <div>
+                                <h2>Saved holidays</h2>
+                                <div class="scroll"><table><thead><tr><th>Date</th><th>Name</th><th>Type</th><th>Actions</th></tr></thead><tbody id="hol-rows"></tbody></table></div>
+                            </div>
                         </div>
                     </section>
 
@@ -351,6 +380,19 @@
                     </section>
                 </div>
             </div>
+
+            <dialog id="pair-dialog" class="pind" aria-labelledby="pair-title">
+                <div class="clear-box">
+                    <h3 id="pair-title">Pairing code</h3>
+                    <p class="muted" id="pair-for"></p>
+                    <p class="pair-code" id="pair-code" aria-live="polite"></p>
+                    <p class="muted" id="pair-timer"></p>
+                    <p class="muted">Type this code on the kiosk screen under "Set up this kiosk". It works one time only.</p>
+                    <div class="row2" style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+                        <button class="btn p sm" id="pair-close" type="button">Done</button>
+                    </div>
+                </div>
+            </dialog>
 
             <dialog id="clear-dialog" class="pind" aria-labelledby="clear-title">
                 <div class="clear-box">

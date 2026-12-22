@@ -20,9 +20,19 @@
   <header>
     <div class="wrap brandrow"><a class="brand" href="#top">Oras</a><span class="tag">HR attendance</span></div>
     <nav class="nav" aria-label="Main">
-      <div class="wrap navin"><a href="#compare">Compare</a><a href="#features">Features</a><a
-          href="#download">Download</a><a href="#blog">Blog</a><span class="grow"></span><a class="btn s sm"
-          href="kiosk/index.html">Kiosk</a><a class="btn p sm" href="hr/index.html">HR dashboard</a></div>
+      <div class="wrap navrow">
+        <input class="nav-toggle sr" type="checkbox" id="nav-toggle">
+        <label class="btn s sm menu-btn" for="nav-toggle">Menu</label>
+        <div class="navin" id="nav-links">
+          <div class="nav-main">
+            <a href="#compare">Compare</a><a href="#features">Features</a><a href="#download">Download</a><a href="#blog">Blog</a>
+          </div>
+          <span class="grow"></span>
+          <div class="nav-side">
+            <a class="btn s sm" href="kiosk/index.html">Kiosk</a><a class="btn p sm" href="hr/hr.html">HR dashboard</a>
+          </div>
+        </div>
+      </div>
     </nav>
   </header>
   <main id="top">
@@ -32,7 +42,7 @@
           <h1>From time in to DTR, on its own.</h1>
           <p class="lead">Employees scan a rotating QR at the office kiosk. HR sees who is present, late or absent. At
             cut-off, the DTR is ready.</p>
-          <div class="acts"><a class="btn p" href="hr/index.html">Open the HR dashboard</a><a class="btn s"
+          <div class="acts"><a class="btn p" href="hr/hr.html">Open the HR dashboard</a><a class="btn s"
               href="kiosk/index.html">Try the kiosk</a></div>
           <div class="cmd" aria-label="Kiosk address"><code>https://oras.example.com/kiosk</code><button
               class="btn sm s" data-copy>Copy</button></div>
@@ -145,7 +155,7 @@
           <div class="rt">
             <h3>HR sees the exceptions first</h3>
             <p>Present, late and absent at a glance. Odd cases, like a scan from far away or one phone used by two
-              people, are flagged for review.</p><a class="btn s" href="hr/index.html">Open the dashboard</a>
+              people, are flagged for review.</p><a class="btn s" href="hr/hr.html">Open the dashboard</a>
           </div>
           <div class="frame">
             <div class="frame-bar"><i></i><i></i><i></i><span>oras.example.com/hr</span></div>
@@ -164,7 +174,7 @@
           <div class="rt">
             <h3>DTR ready at cut-off</h3>
             <p>Late, undertime, overtime and holiday are computed as days go by. Corrections keep the old time, struck
-              through, so the history stays honest.</p><a class="btn s" href="hr/index.html">See the DTR</a>
+              through, so the history stays honest.</p><a class="btn s" href="hr/hr.html">See the DTR</a>
           </div>
           <div class="frame">
             <div class="frame-bar"><i></i><i></i><i></i><span>oras.example.com/hr/dtr</span></div>
@@ -211,7 +221,7 @@
           <ul class="plat">
             <li><a href="kiosk/index.html"><b>Kiosk</b>Tablet or laptop with a browser</a></li>
             <li><a href="phone/index.html"><b>Employee phone</b>Any phone browser</a></li>
-            <li><a href="hr/index.html"><b>HR dashboard</b>Any desktop browser</a></li>
+            <li><a href="hr/hr.html"><b>HR dashboard</b>Any desktop browser</a></li>
           </ul>
         </div>
         <p class="note">The address is a placeholder. Nothing is installed; the prototype runs in your browser.</p>
@@ -248,7 +258,7 @@
             <h2>Let's check the flow together.</h2>
             <p>Open the dashboard, try the kiosk, then read the plan and roadmap.</p>
           </div>
-          <div class="acts"><a class="btn p" href="hr/index.html">Open the HR dashboard</a><a class="btn s"
+          <div class="acts"><a class="btn p" href="hr/hr.html">Open the HR dashboard</a><a class="btn s"
               href="plan.html">Read the plan</a></div>
         </div>
       </div>
@@ -261,7 +271,7 @@
           <p>HR attendance by QR kiosk. A design prototype with sample data.</p>
         </div>
         <div>
-          <h4>Product</h4><a href="kiosk/index.html">Kiosk</a><a href="phone/index.html">Employee phone</a><a href="hr/index.html">HR
+          <h4>Product</h4><a href="kiosk/index.html">Kiosk</a><a href="phone/index.html">Employee phone</a><a href="hr/hr.html">HR
             dashboard</a>
         </div>
         <div>
@@ -269,7 +279,7 @@
             roadmap</a>
         </div>
         <div>
-          <h4>Help</h4><a href="#download">Download</a><a href="#blog">Blog</a><a href="hr/index.html">Approvals</a>
+          <h4>Help</h4><a href="#download">Download</a><a href="#blog">Blog</a><a href="hr/hr.html">Approvals</a>
         </div>
       </div>
       <div class="fbase"><span>Â© 2026 Oras prototype</span><span class="soc"><a href="#top">Facebook</a><a
